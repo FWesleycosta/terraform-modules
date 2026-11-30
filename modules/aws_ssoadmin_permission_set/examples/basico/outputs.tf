@@ -1,0 +1,4 @@
+output "permission_set_arn" {
+  description = "ARN do permission set criado."
+  value       = module.aws_ssoadmin_permission_set.arn
+}
