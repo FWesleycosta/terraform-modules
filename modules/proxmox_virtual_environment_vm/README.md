@@ -8,7 +8,7 @@ Cria uma VM no Proxmox VE clonando um template com cloud-init:
 - **Uma placa de rede** virtio na `network_bridge` (padrão `vmbr0`).
 - **Rede por cloud-init**: IP por DHCP por padrão, ou IPv4 fixo com `ipv4_address` e `ip_config_gateway`. DNS herdado do host, a menos que `dns_domain` ou `dns_servers` sejam informados.
 - **Acesso por chave SSH**: o cloud-init cria o usuário `account_username` (padrão `ubuntu`) com as chaves de `ssh_public_keys`. Pelo menos uma chave é obrigatória. O módulo não define senha, então não há login por senha no console.
-- A VM sobe ao ser criada e liga junto com o host (`started` e `on_boot` fixos em `true`).
+- A VM sobe ao ser criada e liga junto com o host (`started` e `on_boot` fixos em `true`). A ordem em que ela liga e desliga entre as VMs do nó é opcional (`startup`): menor `order` liga primeiro e desliga por último, e `up_delay` segura a próxima VM por alguns segundos.
 - QEMU guest agent desligado por padrão (`agent_enabled`).
 
 Fora do escopo: mais de um disco ou placa de rede, IPv6, VLAN, senha do usuário, user-data próprio no cloud-init, pools, HA e o próprio template. Tipo de CPU, barramento do disco, modelo da placa de rede, `started` e `on_boot` são fixos, sem variável.
@@ -157,6 +157,7 @@ Veja também [`examples/basico`](examples/basico) e [`examples/completo`](exampl
 | <a name="input_ipv4_address"></a> [ipv4\_address](#input\_ipv4\_address) | Endereço IPv4 fixo com o prefixo (ex.: 10.20.0.21/24). Com null, a VM pega o IP por DHCP. | `string` | `null` | no |
 | <a name="input_memory_mb"></a> [memory\_mb](#input\_memory\_mb) | Memória em MB. | `number` | `2048` | no |
 | <a name="input_network_bridge"></a> [network\_bridge](#input\_network\_bridge) | Bridge do Proxmox ligada à placa de rede da VM. | `string` | `"vmbr0"` | no |
+| <a name="input_startup"></a> [startup](#input\_startup) | Ordem de início e de desligamento da VM no boot do nó (o desligamento segue a ordem inversa). up\_delay e down\_delay são segundos de espera depois de ligar ou desligar esta VM; -1 usa o padrão do Proxmox. Com null, a VM não tem ordem definida. | <pre>object({<br/>    order      = number<br/>    up_delay   = optional(number, -1)<br/>    down_delay = optional(number, -1)<br/>  })</pre> | `null` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags da VM no Proxmox. O Proxmox só aceita tags simples (sem chave=valor). | `list(string)` | <pre>[<br/>  "terraform"<br/>]</pre> | no |
 
 ## Outputs

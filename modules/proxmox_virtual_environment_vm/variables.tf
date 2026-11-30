@@ -186,6 +186,28 @@ variable "agent_enabled" {
   nullable    = false
 }
 
+variable "startup" {
+  description = "Ordem de início e de desligamento da VM no boot do nó (o desligamento segue a ordem inversa). up_delay e down_delay são segundos de espera depois de ligar ou desligar esta VM; -1 usa o padrão do Proxmox. Com null, a VM não tem ordem definida."
+  type = object({
+    order      = number
+    up_delay   = optional(number, -1)
+    down_delay = optional(number, -1)
+  })
+  default = null
+
+  validation {
+    condition     = var.startup == null || try(var.startup.order >= 0 && floor(var.startup.order) == var.startup.order, false)
+    error_message = "startup.order deve ser um inteiro a partir de 0."
+  }
+
+  validation {
+    condition = var.startup == null || try(alltrue([
+      for delay in [var.startup.up_delay, var.startup.down_delay] : delay >= -1 && floor(delay) == delay
+    ]), false)
+    error_message = "startup.up_delay e startup.down_delay devem ser inteiros a partir de -1."
+  }
+}
+
 variable "tags" {
   description = "Tags da VM no Proxmox. O Proxmox só aceita tags simples (sem chave=valor)."
   type        = list(string)
