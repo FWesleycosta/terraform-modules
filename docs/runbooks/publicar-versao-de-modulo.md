@@ -126,10 +126,11 @@ flowchart TD
 1. A tag existe no `origin`:
 
    ```sh
-   git ls-remote --tags origin '<modulo>/vX.Y.Z'
+   git ls-remote --tags origin '<modulo>/vX.Y.Z*'
    ```
 
-   Esperado: duas linhas, a da tag e a do commit (`^{}`).
+   Esperado: duas linhas, a da tag e a do commit (`^{}`). O `*` no fim é
+   necessário: com o nome exato, o Git mostra só a linha da tag.
 
 2. A release existe e tem as notas certas:
 
