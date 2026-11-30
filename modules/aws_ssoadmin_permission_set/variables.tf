@@ -26,7 +26,8 @@ variable "description" {
   default     = null
 
   validation {
-    condition     = var.description == null || (length(var.description) >= 1 && length(var.description) <= 700)
+    # try: na 1.11 o || não faz curto-circuito e length(null) falharia.
+    condition     = var.description == null || try(length(var.description) >= 1 && length(var.description) <= 700, false)
     error_message = "description deve ter de 1 a 700 caracteres."
   }
 }
