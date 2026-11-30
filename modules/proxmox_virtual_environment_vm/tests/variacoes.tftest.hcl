@@ -69,6 +69,26 @@ run "agent_ligado" {
   }
 }
 
+run "startup_com_atrasos" {
+  command = plan
+
+  variables {
+    startup = {
+      order    = 3
+      up_delay = 60
+    }
+  }
+
+  assert {
+    condition = (
+      proxmox_virtual_environment_vm.this.startup[0].order == 3 &&
+      proxmox_virtual_environment_vm.this.startup[0].up_delay == 60 &&
+      proxmox_virtual_environment_vm.this.startup[0].down_delay == -1
+    )
+    error_message = "startup deve passar order e up_delay, e down_delay omitido deve virar -1."
+  }
+}
+
 run "tamanhos_e_rede" {
   command = plan
 

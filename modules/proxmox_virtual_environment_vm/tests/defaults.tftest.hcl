@@ -71,6 +71,11 @@ run "defaults" {
   }
 
   assert {
+    condition     = length(proxmox_virtual_environment_vm.this.startup) == 0
+    error_message = "Sem startup, o bloco startup não deve existir."
+  }
+
+  assert {
     condition     = proxmox_virtual_environment_vm.this.tags == tolist(["terraform"])
     error_message = "Por padrão a VM deve ter só a tag terraform."
   }

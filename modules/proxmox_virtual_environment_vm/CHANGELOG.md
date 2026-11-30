@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [0.2.0] - 2026-11-30
+
+### Adicionado
+
+- Ordem de início e de desligamento opcional (`startup`, com `order`, `up_delay` e `down_delay`); sem ela, a VM continua sem ordem definida.
+
 ## [0.1.0] - 2026-11-24
 
 ### Adicionado

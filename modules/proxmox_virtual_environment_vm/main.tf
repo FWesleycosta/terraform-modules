@@ -15,6 +15,16 @@ resource "proxmox_virtual_environment_vm" "this" {
     enabled = var.agent_enabled
   }
 
+  dynamic "startup" {
+    for_each = var.startup == null ? [] : [var.startup]
+
+    content {
+      order      = startup.value.order
+      up_delay   = startup.value.up_delay
+      down_delay = startup.value.down_delay
+    }
+  }
+
   cpu {
     cores = var.cores
     type  = "host"

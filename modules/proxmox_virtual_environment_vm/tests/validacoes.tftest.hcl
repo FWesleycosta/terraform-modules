@@ -186,3 +186,27 @@ run "tag_chave_valor" {
   }
   expect_failures = [var.tags]
 }
+
+run "startup_order_negativa" {
+  command = plan
+  variables {
+    startup = { order = -1 }
+  }
+  expect_failures = [var.startup]
+}
+
+run "startup_order_fracionada" {
+  command = plan
+  variables {
+    startup = { order = 1.5 }
+  }
+  expect_failures = [var.startup]
+}
+
+run "startup_up_delay_invalido" {
+  command = plan
+  variables {
+    startup = { order = 1, up_delay = -2 }
+  }
+  expect_failures = [var.startup]
+}
