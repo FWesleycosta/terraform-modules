@@ -10,6 +10,7 @@ Hoje são três módulos, para dois destinos:
 |---|---|---|
 | `aws_s3_bucket` | AWS | 0.1.1 |
 | `aws_lambda_layer_version` | AWS | 0.1.1 |
+| `aws_ssoadmin_permission_set` | AWS | 0.1.0 |
 | `proxmox_virtual_environment_vm` | Proxmox VE | 0.1.0, ainda sem tag (veja [Pendências](#pendências)) |
 
 Além dos módulos, o repositório publica um portal de documentação no GitHub Pages, gerado a partir do Markdown a cada merge na `main` que mude a documentação.
@@ -32,12 +33,12 @@ Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidore
 | Dependabot | Abre toda semana um PR agrupado que atualiza os SHAs das GitHub Actions | `.github/dependabot.yml`, linhas 5 a 15 |
 | Terraform Registry | Distribui os providers `hashicorp/aws` e `bpg/proxmox`, usados pelos módulos, e `hashicorp/archive`, usado só pelos exemplos da layer. O CI baixa os providers ao validar cada PR; os consumidores, no `terraform init` | `modules/*/versions.tf`; `modules/aws_lambda_layer_version/examples/*/versions.tf`; `ci.yml`, linhas 136 e 144 |
 | Módulos raiz consumidores | Fixam um módulo pela tag e configuram o provider. Ainda nenhum fixa uma tag deste repositório | `README.md`, seção "Como consumir" |
-| AWS | Onde os consumidores criam os buckets S3 e as Lambda layers | `modules/aws_s3_bucket/main.tf`; `modules/aws_lambda_layer_version/main.tf` |
+| AWS | Onde os consumidores criam os buckets S3, as Lambda layers e os permission sets do IAM Identity Center | `modules/aws_s3_bucket/main.tf`; `modules/aws_lambda_layer_version/main.tf`; `modules/aws_ssoadmin_permission_set/main.tf` |
 | Proxmox VE | Onde os consumidores criam VMs por clone completo de um template com cloud-init | `modules/proxmox_virtual_environment_vm/main.tf` |
 
 ## Contêineres: onde ficam os módulos e o que executa
 
-No modelo C4, um contêiner é algo que precisa estar em execução ou guardar dados para o sistema funcionar. Módulos Terraform, como bibliotecas, não são contêineres: são organização do código (BROWN, Container). Por isso os três módulos não aparecem como caixas no diagrama. Eles são conteúdo do Repositório Git e estão listados em [O que o repositório guarda](#o-que-o-repositório-guarda). Aqui, o sistema é o monorepo com a sua automação: os contêineres são onde os dados ficam (o repositório e as releases), o que executa (os workflows `ci` e `portal`) e o que é servido (o portal no Pages).
+No modelo C4, um contêiner é algo que precisa estar em execução ou guardar dados para o sistema funcionar. Módulos Terraform, como bibliotecas, não são contêineres: são organização do código (BROWN, Container). Por isso os módulos não aparecem como caixas no diagrama. Eles são conteúdo do Repositório Git e estão listados em [O que o repositório guarda](#o-que-o-repositório-guarda). Aqui, o sistema é o monorepo com a sua automação: os contêineres são onde os dados ficam (o repositório e as releases), o que executa (os workflows `ci` e `portal`) e o que é servido (o portal no Pages).
 
 O diagrama responde a duas perguntas: onde ficam os módulos e o que executa. Observe que os dois workflows só rodam quando disparados: o `ci` por um PR, e o `portal` por um merge na `main`. Os consumidores chegam aos módulos pelo repositório, sempre numa tag, e não passam pelos workflows.
 
@@ -70,6 +71,7 @@ Referência do conteúdo do contêiner Repositório Git.
 |---|---|---|---|
 | `aws_s3_bucket` | Bucket S3 seguro por padrão, com lifecycle opcional | Provider `hashicorp/aws` `>= 6.40, < 7.0`; Terraform `>= 1.11` | `modules/aws_s3_bucket/` |
 | `aws_lambda_layer_version` | Versão de Lambda layer a partir de um pacote local (`filename`) ou no S3 (`s3_object`) | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_lambda_layer_version/` |
+| `aws_ssoadmin_permission_set` | Permission set do IAM Identity Center com policies gerenciadas pela AWS, policy inline opcional e vínculos com contas | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_ssoadmin_permission_set/` |
 | `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH e guest agent opcional | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.9` | `modules/proxmox_virtual_environment_vm/` |
 | Configuração compartilhada | Regras de lint e formato do README gerado, iguais para todos os módulos. Mudar um desses arquivos, ou o `ci.yml`, faz o CI validar todos os módulos | TFLint (preset `recommended` e plugin AWS 0.49.0), terraform-docs | `.tflint.hcl`, `.terraform-docs.yml` |
 | Tags por módulo | Marcam cada versão publicada. Uma tag publicada nunca é apagada nem movida | Git (tags anotadas e assinadas) | Tags `<modulo>/vX.Y.Z`; `README.md`, linha 51 |
