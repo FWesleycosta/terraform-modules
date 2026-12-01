@@ -8,7 +8,7 @@ Monorepo de módulos Terraform reutilizáveis. Cada módulo fica em `modules/<no
 |---|---|---|
 | [aws_lambda_layer_version](modules/aws_lambda_layer_version) | Versão de Lambda layer a partir de pacote local ou no S3, com validação das regras da API | [0.1.1](modules/aws_lambda_layer_version/CHANGELOG.md) |
 | [aws_organizations_policy](modules/aws_organizations_policy) | Política da AWS Organizations (SCP, RCP, Tag Policy e outros tipos) com attachments na root, em OUs ou em contas | [0.1.0](modules/aws_organizations_policy/CHANGELOG.md) |
-| [aws_s3_bucket](modules/aws_s3_bucket) | Bucket S3 seguro: versionamento, criptografia SSE-KMS, bloqueio de acesso público, TLS obrigatório e lifecycle opcional | [0.1.1](modules/aws_s3_bucket/CHANGELOG.md) |
+| [aws_s3_bucket](modules/aws_s3_bucket) | Bucket S3 seguro: versionamento, criptografia SSE-KMS, bloqueio de acesso público, TLS obrigatório e lifecycle opcional | [0.2.0](modules/aws_s3_bucket/CHANGELOG.md) |
 | [aws_ssoadmin_permission_set](modules/aws_ssoadmin_permission_set) | Permission set do IAM Identity Center com policies gerenciadas, policy inline opcional e vínculos com contas AWS | [0.1.0](modules/aws_ssoadmin_permission_set/CHANGELOG.md) |
 | [proxmox_virtual_environment_vm](modules/proxmox_virtual_environment_vm) | VM no Proxmox VE por clone completo de template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH, guest agent e ordem de boot opcionais | [0.2.0](modules/proxmox_virtual_environment_vm/CHANGELOG.md) |
 
