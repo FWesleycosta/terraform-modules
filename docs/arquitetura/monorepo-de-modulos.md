@@ -11,6 +11,7 @@ Hoje são três módulos, para dois destinos:
 | `aws_s3_bucket` | AWS | 0.1.1 |
 | `aws_lambda_layer_version` | AWS | 0.1.1 |
 | `aws_ssoadmin_permission_set` | AWS | 0.1.0 |
+| `aws_iam_openid_connect_provider` | AWS | 0.1.0 |
 | `aws_organizations_policy` | AWS | 0.1.0 |
 | `proxmox_virtual_environment_vm` | Proxmox VE | 0.1.0, ainda sem tag (veja [Pendências](#pendências)) |
 
@@ -74,6 +75,7 @@ Referência do conteúdo do contêiner Repositório Git.
 | `aws_lambda_layer_version` | Versão de Lambda layer a partir de um pacote local (`filename`) ou no S3 (`s3_object`) | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_lambda_layer_version/` |
 | `aws_organizations_policy` | Política da AWS Organizations de qualquer tipo, com conteúdo em JSON e attachments na root, em OUs ou em contas | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_organizations_policy/` |
 | `aws_ssoadmin_permission_set` | Permission set do IAM Identity Center com policies gerenciadas pela AWS, policy inline opcional e vínculos com contas | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_ssoadmin_permission_set/` |
+| `aws_iam_openid_connect_provider` | IAM OIDC Provider para um issuer externo, com audiences, thumbprints opcionais e o prefixo das condições de trust policy | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_openid_connect_provider/` |
 | `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH e guest agent opcional | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.9` | `modules/proxmox_virtual_environment_vm/` |
 | Configuração compartilhada | Regras de lint e formato do README gerado, iguais para todos os módulos. Mudar um desses arquivos, ou o `ci.yml`, faz o CI validar todos os módulos | TFLint (preset `recommended` e plugin AWS 0.49.0), terraform-docs | `.tflint.hcl`, `.terraform-docs.yml` |
 | Tags por módulo | Marcam cada versão publicada. Uma tag publicada nunca é apagada nem movida | Git (tags anotadas e assinadas) | Tags `<modulo>/vX.Y.Z`; `README.md`, linha 51 |
