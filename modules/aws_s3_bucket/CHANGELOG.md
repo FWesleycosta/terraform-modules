@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+### Adicionado
+
+- Variável `allow_public_policy` (padrão `false`): desliga só `block_public_policy` e `restrict_public_buckets`, para buckets que precisam de uma policy pública restrita (ex.: discovery de issuer OIDC). Os bloqueios de ACL continuam ligados, e o `check` `policy_publica` avisa quando o opt-in está ligado.
+
 ## [0.1.1] - 2026-11-24
 
 ### Corrigido
