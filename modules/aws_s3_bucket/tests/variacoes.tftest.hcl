@@ -120,3 +120,24 @@ run "tags" {
     error_message = "As tags devem ser aplicadas ao bucket."
   }
 }
+
+run "policy_publica_permitida" {
+  command = plan
+
+  variables {
+    allow_public_policy = true
+  }
+
+  # O aviso do check "policy_publica" é esperado aqui.
+  expect_failures = [check.policy_publica]
+
+  assert {
+    condition     = !aws_s3_bucket_public_access_block.this.block_public_policy && !aws_s3_bucket_public_access_block.this.restrict_public_buckets
+    error_message = "allow_public_policy deve desligar block_public_policy e restrict_public_buckets."
+  }
+
+  assert {
+    condition     = aws_s3_bucket_public_access_block.this.block_public_acls && aws_s3_bucket_public_access_block.this.ignore_public_acls
+    error_message = "Os bloqueios de ACL devem continuar ligados com allow_public_policy."
+  }
+}

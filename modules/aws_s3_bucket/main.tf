@@ -9,9 +9,9 @@ resource "aws_s3_bucket_public_access_block" "this" {
   bucket = aws_s3_bucket.this.id
 
   block_public_acls       = true
-  block_public_policy     = true
+  block_public_policy     = !var.allow_public_policy
   ignore_public_acls      = true
-  restrict_public_buckets = true
+  restrict_public_buckets = !var.allow_public_policy
 }
 
 resource "aws_s3_bucket_ownership_controls" "this" {
@@ -147,6 +147,13 @@ check "force_destroy" {
   assert {
     condition     = !var.force_destroy
     error_message = "force_destroy está ligado: um destroy apaga o bucket e todos os objetos e versões sem confirmação."
+  }
+}
+
+check "policy_publica" {
+  assert {
+    condition     = !var.allow_public_policy
+    error_message = "allow_public_policy está ligado: a policy do bucket pode conceder acesso anônimo. Restrinja os statements públicos a caminhos e ações mínimos."
   }
 }
 

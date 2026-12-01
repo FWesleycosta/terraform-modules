@@ -59,8 +59,15 @@ variable "encryption" {
   }
 }
 
+variable "allow_public_policy" {
+  description = "Permite uma policy pública (ex.: leitura anônima dos documentos de discovery de um issuer OIDC). Desliga só block_public_policy e restrict_public_buckets; os bloqueios de ACL continuam ligados. Opt-in explícito: mantenha false em buckets com dados."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "policy" {
-  description = "Policy adicional do bucket, em JSON (ex.: data.aws_iam_policy_document.x.json). É mesclada com os statements do módulo que negam acesso sem TLS 1.2+. Policies públicas são rejeitadas pelo bloqueio de acesso público."
+  description = "Policy adicional do bucket, em JSON (ex.: data.aws_iam_policy_document.x.json). É mesclada com os statements do módulo que negam acesso sem TLS 1.2+. Policies públicas são rejeitadas pelo bloqueio de acesso público, a menos que allow_public_policy seja true."
   type        = string
   default     = null
 
