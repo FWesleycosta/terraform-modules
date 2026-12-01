@@ -7,6 +7,7 @@ Monorepo de módulos Terraform reutilizáveis. Cada módulo fica em `modules/<no
 | Módulo | Descrição | Versão atual |
 |---|---|---|
 | [aws_iam_openid_connect_provider](modules/aws_iam_openid_connect_provider) | IAM OIDC Provider para um issuer externo (Kubernetes, GitHub Actions), com audiences, thumbprints opcionais e o prefixo das condições de trust policy | [0.1.0](modules/aws_iam_openid_connect_provider/CHANGELOG.md) |
+| [aws_iam_role](modules/aws_iam_role) | Role do IAM com trust policy recebida pronta, policies gerenciadas e inline opcionais, permissions boundary e caminho próprio | [0.1.0](modules/aws_iam_role/CHANGELOG.md) |
 | [aws_lambda_layer_version](modules/aws_lambda_layer_version) | Versão de Lambda layer a partir de pacote local ou no S3, com validação das regras da API | [0.1.1](modules/aws_lambda_layer_version/CHANGELOG.md) |
 | [aws_organizations_policy](modules/aws_organizations_policy) | Política da AWS Organizations (SCP, RCP, Tag Policy e outros tipos) com attachments na root, em OUs ou em contas | [0.1.0](modules/aws_organizations_policy/CHANGELOG.md) |
 | [aws_s3_bucket](modules/aws_s3_bucket) | Bucket S3 seguro: versionamento, criptografia SSE-KMS, bloqueio de acesso público, TLS obrigatório e lifecycle opcional | [0.2.0](modules/aws_s3_bucket/CHANGELOG.md) |
