@@ -15,6 +15,7 @@ Hoje são três módulos, para dois destinos:
 | `aws_iam_role` | AWS | 0.1.0 |
 | `aws_organizations_policy` | AWS | 0.1.0 |
 | `proxmox_virtual_environment_vm` | Proxmox VE | 0.1.0, ainda sem tag (veja [Pendências](#pendências)) |
+| `keycloak_realm` | Keycloak | 0.1.0 |
 
 Além dos módulos, o repositório publica um portal de documentação no GitHub Pages, gerado a partir do Markdown a cada merge na `main` que mude a documentação.
 
@@ -34,10 +35,11 @@ Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidore
 | Leitor da documentação | Avalia ou consome os módulos lendo o portal ou o próprio repositório | `.github/workflows/portal.yml` |
 | `terraform-modules` | Repositório público no GitHub (`FWesleycosta/terraform-modules`) com os módulos. Valida cada PR, entrega versões de módulo e publica o portal | `README.md`, linhas 3, 19 e 28; `catalog-info.yaml` |
 | Dependabot | Abre toda semana um PR agrupado que atualiza os SHAs das GitHub Actions | `.github/dependabot.yml`, linhas 5 a 15 |
-| Terraform Registry | Distribui os providers `hashicorp/aws` e `bpg/proxmox`, usados pelos módulos, e `hashicorp/archive`, usado só pelos exemplos da layer. O CI baixa os providers ao validar cada PR; os consumidores, no `terraform init` | `modules/*/versions.tf`; `modules/aws_lambda_layer_version/examples/*/versions.tf`; `ci.yml`, linhas 136 e 144 |
+| Terraform Registry | Distribui os providers `hashicorp/aws`, `bpg/proxmox` e `keycloak/keycloak`, usados pelos módulos, e `hashicorp/archive`, usado só pelos exemplos da layer. O CI baixa os providers ao validar cada PR; os consumidores, no `terraform init` | `modules/*/versions.tf`; `modules/aws_lambda_layer_version/examples/*/versions.tf`; `ci.yml`, linhas 136 e 144 |
 | Módulos raiz consumidores | Fixam um módulo pela tag e configuram o provider. Ainda nenhum fixa uma tag deste repositório | `README.md`, seção "Como consumir" |
 | AWS | Onde os consumidores criam os buckets S3, as Lambda layers, os permission sets do IAM Identity Center e as políticas da Organizations | `modules/aws_s3_bucket/main.tf`; `modules/aws_lambda_layer_version/main.tf`; `modules/aws_ssoadmin_permission_set/main.tf`; `modules/aws_organizations_policy/main.tf` |
 | Proxmox VE | Onde os consumidores criam VMs por clone completo de um template com cloud-init | `modules/proxmox_virtual_environment_vm/main.tf` |
+| Keycloak | Onde os consumidores criam realms | `modules/keycloak_realm/main.tf` |
 
 ## Contêineres: onde ficam os módulos e o que executa
 
@@ -79,6 +81,7 @@ Referência do conteúdo do contêiner Repositório Git.
 | `aws_iam_openid_connect_provider` | IAM OIDC Provider para um issuer externo, com audiences, thumbprints opcionais e o prefixo das condições de trust policy | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_openid_connect_provider/` |
 | `aws_iam_role` | Role do IAM com trust policy recebida pronta, policies gerenciadas e inline opcionais e permissions boundary | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_role/` |
 | `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH e guest agent opcional | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.9` | `modules/proxmox_virtual_environment_vm/` |
+| `keycloak_realm` | Realm do Keycloak com padrões seguros: HTTPS, proteção contra força bruta, política de senha, pt-BR, Organizations opcional e proteção contra destroy | Provider `keycloak/keycloak` `>= 5.11, < 6.0`; Terraform `>= 1.11` | `modules/keycloak_realm/` |
 | Configuração compartilhada | Regras de lint e formato do README gerado, iguais para todos os módulos. Mudar um desses arquivos, ou o `ci.yml`, faz o CI validar todos os módulos | TFLint (preset `recommended` e plugin AWS 0.49.0), terraform-docs | `.tflint.hcl`, `.terraform-docs.yml` |
 | Tags por módulo | Marcam cada versão publicada. Uma tag publicada nunca é apagada nem movida | Git (tags anotadas e assinadas) | Tags `<modulo>/vX.Y.Z`; `README.md`, linha 51 |
 | Documentação | Arquitetura, pipeline, runbooks e o modelo dos diagramas C4. O CI não valida esta pasta | Markdown, Mermaid, draw.io | `docs/` |
@@ -107,12 +110,12 @@ sequenceDiagram
     participant tf as Terraform CLI
     participant gh as terraform-modules (GitHub)
     participant reg as Terraform Registry
-    participant dest as AWS ou Proxmox VE
+    participant dest as AWS, Proxmox VE ou Keycloak
 
     raiz->>tf: source = git::...//modules/<modulo>?ref=<modulo>/vX.Y.Z
     tf->>gh: terraform init: clona o repositório na tag
     gh-->>tf: Conteúdo de modules/<modulo> nessa tag
-    tf->>reg: Pede o provider (hashicorp/aws ou bpg/proxmox) na faixa do módulo
+    tf->>reg: Pede o provider (hashicorp/aws, bpg/proxmox ou keycloak/keycloak) na faixa do módulo
     reg-->>tf: Provider na versão permitida
     tf->>raiz: Grava a versão exata no .terraform.lock.hcl
     raiz->>tf: terraform apply, com o provider configurado pelo consumidor
@@ -162,7 +165,7 @@ O Trivy roda em todo PR e reprova achados HIGH e CRITICAL (`ci.yml`, linhas 175 
 - O token do workflow `ci` só lê o conteúdo do repositório, e o checkout não guarda credenciais.
 - Toda GitHub Action dos dois workflows é fixada pelo SHA do commit, inclusive a `FWesleycosta/portal-docs`, e o Dependabot atualiza esses SHAs toda semana.
 - O terraform-docs é conferido pelo SHA-256 antes do uso.
-- O CI não usa segredo nem acessa nuvem ou Proxmox: os testes usam `mock_provider "aws" {}` e `mock_provider "proxmox" {}` (linha 1 de cada `modules/*/tests/*.tftest.hcl`), que dispensam credenciais.
+- O CI não usa segredo nem acessa nuvem, Proxmox ou Keycloak: os testes usam `mock_provider "aws" {}`, `mock_provider "proxmox" {}` e `mock_provider "keycloak" {}` (linha 1 de cada `modules/*/tests/*.tftest.hcl`), que dispensam credenciais.
 - O workflow `portal` tem as permissões `pages: write` e `id-token: write`, exigidas pelo `deploy-pages`, e só roda em push na `main`, nunca em PR (`portal.yml`, linhas 5 a 18).
 
 Os detalhes, com as linhas dos workflows, estão em [Credenciais e permissões](../pipelines/ci-e-release-de-modulos.md#credenciais-e-permissões).
