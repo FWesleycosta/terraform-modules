@@ -2,8 +2,8 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: terraform-modules
-  title: Terraform Modules
-  description: "Monorepo de módulos Terraform reutilizáveis para AWS, com versão por módulo: aws_s3_bucket e aws_lambda_layer_version."
+  title: Módulos Terraform
+  description: "Módulos prontos para criar infraestrutura com padrões seguros, cada um com a própria versão."
   tags:
     - terraform
     - aws
