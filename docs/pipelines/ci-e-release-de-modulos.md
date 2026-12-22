@@ -35,7 +35,7 @@ flowchart LR
     tag --> release["GitHub Release (manual)"]
 ```
 
-No mesmo PR da mudança entram o `CHANGELOG.md` do módulo, já com a seção da versão nova e a data do merge, e a linha do módulo no índice do README da raiz, com a versão apontando para esse CHANGELOG (`README.md`, linha 51). No mesmo dia do merge, o responsável publica a tag e a release. Uma tag publicada nunca é apagada nem movida.
+No mesmo PR da mudança entram o `CHANGELOG.md` do módulo, já com a seção da versão nova e a data do merge, e a linha do módulo no índice do README da raiz, com a versão apontando para esse CHANGELOG (`README.md`, linha 59). No mesmo dia do merge, o responsável publica a tag e a release. Uma tag publicada nunca é apagada nem movida.
 
 ### Quem participa da publicação de uma versão
 
@@ -194,7 +194,6 @@ Se o erro estiver na própria tag (commit errado ou número errado), o procedime
 ## Pendências
 
 - [A CONFIRMAR: o módulo Proxmox declara Terraform `>= 1.9`, mas a matriz começa na 1.11. Subir o `required_version` do módulo ou incluir a 1.9 na matriz.]
-- O deploy do portal do merge do PR #17 (24/11/2026) falhou: o `deploy-pages` não encontrou o artefato enviado um instante antes, uma falha passageira da API. O portal publicado ainda é o do merge anterior e se atualiza no próximo merge que mude a documentação ou ao rodar o workflow de novo.
 
 ## Referências
 

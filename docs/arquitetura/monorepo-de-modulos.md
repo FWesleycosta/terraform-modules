@@ -4,17 +4,20 @@
 
 Este repositório é um catálogo pessoal e genérico de módulos Terraform reutilizáveis, independente de empresa. Ele não implanta infraestrutura. O que ele entrega são versões de módulo: cada versão é uma tag `<modulo>/vX.Y.Z` na `main`, e quem consome fixa essa tag no `source` do módulo. Cada módulo tem versão e `CHANGELOG.md` próprios.
 
-Hoje são três módulos, para dois destinos:
+Hoje são 11 módulos, para três destinos:
 
 | Módulo | Destino | Versão atual |
 |---|---|---|
-| `aws_s3_bucket` | AWS | 0.1.1 |
+| `aws_s3_bucket` | AWS | 0.3.0 |
 | `aws_lambda_layer_version` | AWS | 0.1.1 |
 | `aws_ssoadmin_permission_set` | AWS | 0.1.0 |
 | `aws_iam_openid_connect_provider` | AWS | 0.1.0 |
 | `aws_iam_role` | AWS | 0.1.0 |
+| `aws_iam_policy` | AWS | 0.1.0 |
+| `aws_kms_key` | AWS | 0.1.0 |
+| `aws_sns_topic` | AWS | 0.1.0 |
 | `aws_organizations_policy` | AWS | 0.1.0 |
-| `proxmox_virtual_environment_vm` | Proxmox VE | 0.1.0, ainda sem tag (veja [Pendências](#pendências)) |
+| `proxmox_virtual_environment_vm` | Proxmox VE | 0.2.0 |
 | `keycloak_realm` | Keycloak | 0.1.0 |
 
 Além dos módulos, o repositório publica um portal de documentação no GitHub Pages, gerado a partir do Markdown a cada merge na `main` que mude a documentação.
@@ -33,11 +36,11 @@ Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidore
 |---|---|---|
 | Responsável | Mantém os módulos, faz o merge dos PRs e cria as tags e as releases | `README.md`, seção "Como contribuir"; runbook [Publicar uma versão de módulo](../runbooks/publicar-versao-de-modulo.md) |
 | Leitor da documentação | Avalia ou consome os módulos lendo o portal ou o próprio repositório | `.github/workflows/portal.yml` |
-| `terraform-modules` | Repositório público no GitHub (`FWesleycosta/terraform-modules`) com os módulos. Valida cada PR, entrega versões de módulo e publica o portal | `README.md`, linhas 3, 19 e 28; `catalog-info.yaml` |
+| `terraform-modules` | Repositório público no GitHub (`FWesleycosta/terraform-modules`) com os módulos. Valida cada PR, entrega versões de módulo e publica o portal | `README.md`, linhas 3, 27 e 36; `catalog-info.yaml` |
 | Dependabot | Abre toda semana um PR agrupado que atualiza os SHAs das GitHub Actions | `.github/dependabot.yml`, linhas 5 a 15 |
 | Terraform Registry | Distribui os providers `hashicorp/aws`, `bpg/proxmox` e `keycloak/keycloak`, usados pelos módulos, e `hashicorp/archive`, usado só pelos exemplos da layer. O CI baixa os providers ao validar cada PR; os consumidores, no `terraform init` | `modules/*/versions.tf`; `modules/aws_lambda_layer_version/examples/*/versions.tf`; `ci.yml`, linhas 136 e 144 |
 | Módulos raiz consumidores | Fixam um módulo pela tag e configuram o provider. Ainda nenhum fixa uma tag deste repositório | `README.md`, seção "Como consumir" |
-| AWS | Onde os consumidores criam os buckets S3, as Lambda layers, os permission sets do IAM Identity Center e as políticas da Organizations | `modules/aws_s3_bucket/main.tf`; `modules/aws_lambda_layer_version/main.tf`; `modules/aws_ssoadmin_permission_set/main.tf`; `modules/aws_organizations_policy/main.tf` |
+| AWS | Onde os consumidores criam os buckets S3, as Lambda layers, os permission sets do IAM Identity Center, as políticas da Organizations, os recursos do IAM (OIDC Provider, roles e policies), as chaves KMS e os tópicos SNS | `modules/aws_s3_bucket/main.tf`; `modules/aws_lambda_layer_version/main.tf`; `modules/aws_ssoadmin_permission_set/main.tf`; `modules/aws_organizations_policy/main.tf`; `modules/aws_iam_*/main.tf`; `modules/aws_kms_key/main.tf`; `modules/aws_sns_topic/main.tf` |
 | Proxmox VE | Onde os consumidores criam VMs por clone completo de um template com cloud-init | `modules/proxmox_virtual_environment_vm/main.tf` |
 | Keycloak | Onde os consumidores criam realms | `modules/keycloak_realm/main.tf` |
 
@@ -58,7 +61,7 @@ As relações do diagrama, com as regras que não cabem nos rótulos:
 - **Workflow `ci` → Terraform Registry:** o `terraform init -backend=false` do módulo e dos exemplos baixa os providers (`ci.yml`, linhas 136 e 144).
 - **Repositório Git → Workflow `portal`:** um push na `main` que altere o `README.md`, a `docs/`, o README de algum módulo ou o próprio `portal.yml` dispara a publicação (`portal.yml`, linhas 5 a 13). Como todo PR de versão altera o índice do `README.md`, o merge de toda versão nova também dispara a republicação do portal.
 - **Workflow `portal` → Portal de documentação:** a action `FWesleycosta/portal-docs` gera a página e o `actions/deploy-pages` a publica (`portal.yml`, linhas 34 a 42).
-- **Módulos raiz consumidores → Repositório Git:** o `source` aponta para `//modules/<modulo>?ref=<modulo>/vX.Y.Z`, por SSH ou HTTPS (`README.md`, linhas 19 e 28).
+- **Módulos raiz consumidores → Repositório Git:** o `source` aponta para `//modules/<modulo>?ref=<modulo>/vX.Y.Z`, por SSH ou HTTPS (`README.md`, linhas 27 e 36).
 
 | Contêiner | Responsabilidade | Tecnologia | Onde está no código |
 |---|---|---|---|
@@ -80,14 +83,17 @@ Referência do conteúdo do contêiner Repositório Git.
 | `aws_ssoadmin_permission_set` | Permission set do IAM Identity Center com policies gerenciadas pela AWS, policy inline opcional e vínculos com contas | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_ssoadmin_permission_set/` |
 | `aws_iam_openid_connect_provider` | IAM OIDC Provider para um issuer externo, com audiences, thumbprints opcionais e o prefixo das condições de trust policy | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_openid_connect_provider/` |
 | `aws_iam_role` | Role do IAM com trust policy recebida pronta, policies gerenciadas e inline opcionais e permissions boundary | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_role/` |
-| `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH e guest agent opcional | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.9` | `modules/proxmox_virtual_environment_vm/` |
+| `aws_iam_policy` | Policy gerenciada do IAM com documento recebido pronto, caminho próprio e tags | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_policy/` |
+| `aws_kms_key` | Chave KMS própria com alias, rotação automática, administração garantida pela conta e policy adicional opcional | Provider `hashicorp/aws` `>= 6.2, < 7.0`; Terraform `>= 1.11` | `modules/aws_kms_key/` |
+| `aws_sns_topic` | Tópico SNS padrão ou FIFO com criptografia por chave KMS própria, TLS obrigatório para publicar, logs de entrega e policy adicional opcionais | Provider `hashicorp/aws` `>= 6.67, < 7.0`; Terraform `>= 1.11` | `modules/aws_sns_topic/` |
+| `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH, guest agent e ordem de boot opcionais | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.9` | `modules/proxmox_virtual_environment_vm/` |
 | `keycloak_realm` | Realm do Keycloak com padrões seguros: HTTPS, proteção contra força bruta, política de senha, pt-BR, Organizations opcional e proteção contra destroy | Provider `keycloak/keycloak` `>= 5.11, < 6.0`; Terraform `>= 1.11` | `modules/keycloak_realm/` |
 | Configuração compartilhada | Regras de lint e formato do README gerado, iguais para todos os módulos. Mudar um desses arquivos, ou o `ci.yml`, faz o CI validar todos os módulos | TFLint (preset `recommended` e plugin AWS 0.49.0), terraform-docs | `.tflint.hcl`, `.terraform-docs.yml` |
-| Tags por módulo | Marcam cada versão publicada. Uma tag publicada nunca é apagada nem movida | Git (tags anotadas e assinadas) | Tags `<modulo>/vX.Y.Z`; `README.md`, linha 51 |
+| Tags por módulo | Marcam cada versão publicada. Uma tag publicada nunca é apagada nem movida | Git (tags anotadas e assinadas) | Tags `<modulo>/vX.Y.Z`; `README.md`, linha 59 |
 | Documentação | Arquitetura, pipeline, runbooks e o modelo dos diagramas C4. O CI não valida esta pasta | Markdown, Mermaid, draw.io | `docs/` |
 | Cadastro no Backstage | Descreve o repositório como um componente do tipo `library` no sistema `iac` | Backstage | `catalog-info.yaml` |
 
-As únicas dependências entre módulos estão nos exemplos, sempre por caminho local: o exemplo `completo` de `aws_lambda_layer_version` usa o módulo de bucket (`modules/aws_lambda_layer_version/examples/completo/main.tf`, linha 6), e os exemplos de `aws_sns_topic` usam o módulo de chave KMS (`modules/aws_sns_topic/examples/basico/main.tf` e `modules/aws_sns_topic/examples/completo/main.tf`, linha 5) e, no `completo`, também o de role (linha 15). Os módulos em si não dependem uns dos outros.
+As únicas dependências entre módulos estão nos exemplos, sempre por caminho local: o exemplo `completo` de `aws_lambda_layer_version` usa o módulo de bucket (`modules/aws_lambda_layer_version/examples/completo/main.tf`, linha 6), o exemplo `completo` de `aws_s3_bucket` usa o de chave KMS (`modules/aws_s3_bucket/examples/completo/main.tf`, linha 4), e os exemplos de `aws_sns_topic` usam o módulo de chave KMS (`modules/aws_sns_topic/examples/basico/main.tf` e `modules/aws_sns_topic/examples/completo/main.tf`, linha 5) e, no `completo`, também o de role (linha 15). Os módulos em si não dependem uns dos outros.
 
 Cada módulo segue a mesma estrutura: `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `README.md`, `CHANGELOG.md`, `examples/` e `tests/` (`README.md`, seção "Como contribuir"). Os módulos não declaram blocos `provider`: região, endpoint, credenciais e aliases são do consumidor. Os providers têm limite inferior e teto na próxima versão MAJOR (no `bpg/proxmox`, ainda em 0.x, o teto é `< 1.0`), e quem fixa a versão exata no `.terraform.lock.hcl` é o módulo raiz que consome. Por isso o `.gitignore` não versiona lockfiles (`.gitignore`, linhas 8 a 10).
 
@@ -148,11 +154,11 @@ O repositório não tem ambientes de desenvolvimento, homologação ou produçã
 
 O módulo `aws_s3_bucket` sai seguro sem configuração extra:
 
-- **Acesso público bloqueado:** os quatro bloqueios do `aws_s3_bucket_public_access_block` ficam fixos em `true`, sem variável para desligar (`modules/aws_s3_bucket/main.tf`, linhas 8 a 15).
+- **Acesso público bloqueado:** os quatro bloqueios do `aws_s3_bucket_public_access_block` ficam em `true` por padrão (`modules/aws_s3_bucket/main.tf`, linhas 8 a 15). Os dois de ACL são fixos. Os dois de policy (`block_public_policy` e `restrict_public_buckets`) só são desligados com `allow_public_policy = true`, e nesse caso um bloco `check` emite um aviso no plan (linhas 153 a 158).
 - **ACLs desativadas:** `object_ownership = "BucketOwnerEnforced"` (linhas 17 a 24).
 - **Criptografia:** SSE-KMS por padrão, com S3 Bucket Key ligado, e SSE-C sempre bloqueado (`modules/aws_s3_bucket/variables.tf`, linhas 31 a 43; `main.tf`, linhas 34 a 46). Sem `kms_key_arn`, o bucket usa a chave `aws/s3` gerenciada pela AWS.
 - **Transporte:** a bucket policy nega qualquer ação sem TLS e com TLS anterior ao 1.2 (`modules/aws_s3_bucket/data.tf`, linhas 6 a 46). Uma policy do consumidor, se houver, é somada a esses dois `Deny`.
-- **Versionamento** ligado e **`force_destroy`** desligado por padrão (`variables.tf`, linhas 17 a 29). Se o consumidor mudar algum dos dois, um bloco `check` emite um aviso no plan (`main.tf`, linhas 146 a 158).
+- **Versionamento** ligado e **`force_destroy`** desligado por padrão (`variables.tf`, linhas 17 a 29). Se o consumidor mudar algum dos dois, um bloco `check` emite um aviso no plan (`main.tf`, linhas 146 a 151 e 160 a 165). Outro `check` avisa quando o versionamento está ligado e nenhuma regra ativa de lifecycle expira as versões antigas (linhas 167 a 174).
 
 O módulo `aws_lambda_layer_version` emite um aviso quando nem `source_code_hash` nem `s3_object.version` foram informados, porque sem um deles uma mudança no pacote não gera versão nova da layer (`modules/aws_lambda_layer_version/main.tf`, linhas 18 a 23).
 
@@ -185,13 +191,12 @@ Na prática:
 - O repositório só tem o squash habilitado (merge commit e rebase desligados) e apaga a branch do PR depois do merge. Cada PR vira um único commit na `main`, criado e assinado pelo GitHub, o que atende à exigência de commits assinados. O PR #1 é anterior a essa configuração e entrou como merge commit.
 - Como nenhuma aprovação é exigida, o próprio responsável faz o merge dos seus PRs.
 - O ruleset `protege-main-develop` também cobre `develop`, branch que não existe no fluxo trunk-based deste repositório. A regra não tem efeito enquanto essa branch não existir.
-- Os rulesets valem só para branches. As tags `<modulo>/vX.Y.Z` não têm proteção no GitHub: a regra de nunca apagar nem mover uma tag publicada é convenção (`README.md`, linha 51).
+- Os rulesets valem só para branches. As tags `<modulo>/vX.Y.Z` não têm proteção no GitHub: a regra de nunca apagar nem mover uma tag publicada é convenção (`README.md`, linha 59).
 
 ## Pendências
 
 - [A CONFIRMAR: o módulo `proxmox_virtual_environment_vm` declara Terraform `>= 1.9`, mas o CI testa a 1.11 como versão mínima (`ci.yml`, linhas 112 a 115). A 1.9 e a 1.10 não são testadas. Decidir entre subir o `required_version` do módulo para `>= 1.11` ou incluir a 1.9 na matriz.]
-- A tag `proxmox_virtual_environment_vm/v0.1.0` ainda não foi criada: o módulo está na `main`, mas não tem versão publicada para consumo.
-- O `catalog-info.yaml` ainda descreve o repositório como só de AWS, com dois módulos, e a tag `aws`; falta incluir o Proxmox.
+- O `catalog-info.yaml` só tem as tags `terraform` e `aws`; falta incluir o Proxmox e o Keycloak.
 - Decisões que aparecem no repositório e não têm ADR: fluxo trunk-based com squash, versão e tag por módulo, e CI que valida só os módulos alterados. Vale registrá-las em `docs/decisoes/`, com as alternativas consideradas como [A CONFIRMAR].
 
 ## Referências
