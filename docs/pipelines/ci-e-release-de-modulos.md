@@ -42,7 +42,7 @@ No mesmo PR da mudança entram o `CHANGELOG.md` do módulo, já com a seção da
 
 ### Quem participa da publicação de uma versão
 
-O diagrama de sequência mostra, na ordem, quem age em cada passo da publicação. Os participantes são os contêineres do [diagrama de contêineres](../arquitetura/monorepo-de-modulos.md#contêineres-onde-ficam-os-módulos-e-o-que-executa), mais o workflow `catalogo`, que ainda não aparece nele. O ponto a observar é o passo 6: o merge só acontece com os dois checks verdes. Os passos 7 e 8 correm sozinhos; os passos 9 e 10 dependem do responsável.
+O diagrama de sequência mostra, na ordem, quem age em cada passo da publicação. Os participantes são os contêineres do [diagrama de contêineres](../arquitetura/monorepo-de-modulos.md#contêineres-onde-ficam-os-módulos-e-o-que-executa). O ponto a observar é o passo 6: o merge só acontece com os dois checks verdes. Os passos 7 e 8 correm sozinhos; os passos 9 e 10 dependem do responsável.
 
 ```mermaid
 ---

@@ -14,10 +14,13 @@ pessoas:
 
 externos:
   - { id: dependabot, nome: Dependabot, descricao: Atualiza toda semana os SHAs das GitHub Actions, tipo: sistema, origem: .github/dependabot.yml }
-  - { id: registry, nome: Terraform Registry, descricao: "Distribui os providers hashicorp/aws, hashicorp/archive e bpg/proxmox", tipo: sistema, origem: modules/proxmox_virtual_environment_vm/versions.tf }
+  - { id: registry, nome: Terraform Registry, descricao: "Distribui os providers hashicorp/aws, hashicorp/archive, bpg/proxmox e keycloak/keycloak", tipo: sistema, origem: modules/proxmox_virtual_environment_vm/versions.tf }
   - { id: consumidores, nome: Módulos raiz consumidores, descricao: Fixam um módulo pela tag e configuram o provider, tipo: sistema, origem: README.md }
   - { id: aws, nome: AWS, descricao: Onde os consumidores criam buckets S3 e Lambda layers, tipo: sistema, origem: modules/aws_s3_bucket/main.tf }
   - { id: proxmox, nome: Proxmox VE, descricao: Onde os consumidores criam VMs por clone de template, tipo: sistema, origem: modules/proxmox_virtual_environment_vm/main.tf }
+  - { id: keycloak, nome: Keycloak, descricao: Onde os consumidores criam realms, tipo: sistema, origem: modules/keycloak_realm/main.tf }
+  - { id: reusable-actions, nome: Reusable-Actions, descricao: Repositório com o workflow reutilizável e as regras do catálogo, tipo: sistema, origem: .github/workflows/catalogo.yml }
+  - { id: backstage, nome: backstage, descricao: "Repositório com os times, sistemas e áreas do catálogo", tipo: sistema, origem: .github/workflows/catalogo.yml }
 
 conteineres:
   - id: repo
@@ -31,6 +34,11 @@ conteineres:
     descricao: Valida os módulos alterados em cada PR e consolida o resultado no check ci-ok
     tecnologia: GitHub Actions, Terraform, TFLint, Trivy, terraform-docs
     origem: .github/workflows/ci.yml
+  - id: catalogo
+    nome: Workflow catalogo
+    descricao: Confere em cada PR se o catalog-info.yaml segue o padrão do Backstage
+    tecnologia: GitHub Actions, Python
+    origem: .github/workflows/catalogo.yml
   - id: portal
     nome: Workflow portal
     descricao: Gera a página única do portal a partir do Markdown e a publica
@@ -49,18 +57,22 @@ conteineres:
     origem: modules/aws_s3_bucket/CHANGELOG.md
 
 relacoes:
-  - { id: mantem, de: responsavel, para: repo, rotulo: "Abre PRs, faz o merge por squash e envia as tags", tecnologia: "GitHub, git tag -a" }
+  - { id: mantem, de: responsavel, para: repo, rotulo: "Abre PRs, faz o merge e envia as tags", tecnologia: "GitHub, git tag -a" }
   - { id: release, de: responsavel, para: releases, rotulo: Publica a release de cada tag, tecnologia: gh release create --verify-tag }
   - { id: dependabot-pr, de: dependabot, para: repo, rotulo: Abre PRs que atualizam as Actions, tecnologia: GitHub }
   - { id: dispara-ci, de: repo, para: ci, rotulo: "Dispara a validação de cada PR", tecnologia: evento pull_request }
   - { id: ci-providers, de: ci, para: registry, rotulo: Baixa os providers, tecnologia: terraform init -backend=false }
+  - { id: dispara-catalogo, de: repo, para: catalogo, rotulo: Dispara a conferência de cada PR, tecnologia: evento pull_request }
+  - { id: le-regras, de: catalogo, para: reusable-actions, rotulo: Lê as regras do catálogo, tecnologia: actions/checkout }
+  - { id: le-entidades, de: catalogo, para: backstage, rotulo: "Lê os times, sistemas e áreas", tecnologia: API do GitHub }
   - { id: dispara-portal, de: repo, para: portal, rotulo: "Dispara a publicação quando um merge muda a documentação", tecnologia: evento push na main }
   - { id: publica-portal, de: portal, para: pages, rotulo: Publica a página, tecnologia: deploy-pages }
   - { id: le, de: leitor, para: pages, rotulo: Lê a documentação, tecnologia: HTTPS }
   - { id: baixa-modulo, de: consumidores, para: repo, rotulo: Baixa o módulo pela tag, tecnologia: Git por SSH ou HTTPS }
   - { id: consumidor-providers, de: consumidores, para: registry, rotulo: Baixa os providers, tecnologia: terraform init }
   - { id: cria-aws, de: consumidores, para: aws, rotulo: Cria buckets S3 e Lambda layers, tecnologia: API da AWS }
-  - { id: cria-proxmox, de: consumidores, para: proxmox, rotulo: Cria VMs por clone de template, tecnologia: API do Proxmox VE }
+  - { id: cria-proxmox, de: consumidores, para: proxmox, rotulo: Cria VMs por clone, tecnologia: API do Proxmox VE }
+  - { id: cria-keycloak, de: consumidores, para: keycloak, rotulo: Cria realms, tecnologia: API do Keycloak }
 
 views:
   - id: contexto
@@ -68,10 +80,10 @@ views:
     titulo: "[Contexto] terraform-modules"
     arquivo: c4-contexto
     layout:
-      - [responsavel, ~, ~, dependabot]
-      - [leitor, terraform-modules, registry, ~]
-      - [~, consumidores, ~, ~]
-      - [aws, proxmox, ~, ~]
+      - [responsavel, ~, ~, ~, dependabot]
+      - [leitor, ~, terraform-modules, ~, backstage]
+      - [~, reusable-actions, consumidores, ~, registry]
+      - [~, aws, proxmox, ~, keycloak]
     setas:
       - { de: responsavel, para: terraform-modules, rotulo: "Publica as versões em" }
       - { de: dependabot, para: terraform-modules, rotulo: "Atualiza as Actions em" }
@@ -80,8 +92,8 @@ views:
     titulo: "[Contêineres] terraform-modules"
     arquivo: c4-conteineres
     layout:
-      - [responsavel, ~, dependabot, ~, leitor]
-      - [releases, repo, ~, portal, pages]
-      - [~, ~, ci, ~, ~]
-      - [registry, consumidores, ~, aws, ~]
-      - [~, proxmox, ~, ~, ~]
+      - [~, responsavel, ~, dependabot, leitor]
+      - [~, releases, repo, portal, pages]
+      - [~, catalogo, ~, ci, ~]
+      - [backstage, reusable-actions, consumidores, registry, ~]
+      - [~, aws, proxmox, keycloak, ~]
