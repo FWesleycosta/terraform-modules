@@ -46,9 +46,9 @@ Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidore
 
 ## Contêineres: onde ficam os módulos e o que executa
 
-No modelo C4, um contêiner é algo que precisa estar em execução ou guardar dados para o sistema funcionar. Módulos Terraform, como bibliotecas, não são contêineres: são organização do código (BROWN, Container). Por isso os módulos não aparecem como caixas no diagrama. Eles são conteúdo do Repositório Git e estão listados em [O que o repositório guarda](#o-que-o-repositório-guarda). Aqui, o sistema é o monorepo com a sua automação: os contêineres são onde os dados ficam (o repositório e as releases), o que executa (os workflows `ci` e `portal`) e o que é servido (o portal no Pages).
+No modelo C4, um contêiner é algo que precisa estar em execução ou guardar dados para o sistema funcionar. Módulos Terraform, como bibliotecas, não são contêineres: são organização do código (BROWN, Container). Por isso os módulos não aparecem como caixas no diagrama. Eles são conteúdo do Repositório Git e estão listados em [O que o repositório guarda](#o-que-o-repositório-guarda). Aqui, o sistema é o monorepo com a sua automação: os contêineres são onde os dados ficam (o repositório e as releases), o que executa (os workflows `ci`, `catalogo` e `portal`) e o que é servido (o portal no Pages).
 
-O diagrama responde a duas perguntas: onde ficam os módulos e o que executa. Observe que os dois workflows só rodam quando disparados: o `ci` por um PR, e o `portal` por um merge na `main`. Os consumidores chegam aos módulos pelo repositório, sempre numa tag, e não passam pelos workflows.
+O diagrama responde a duas perguntas: onde ficam os módulos e o que executa. Observe que os workflows só rodam quando disparados: o `ci` e o `catalogo` por um PR, e o `portal` por um merge na `main`. O diagrama ainda não mostra o `catalogo`, descrito na lista e na tabela abaixo. Os consumidores chegam aos módulos pelo repositório, sempre numa tag, e não passam pelos workflows.
 
 ![Diagrama C4 de contêineres do terraform-modules. Dentro da fronteira ficam cinco contêineres: GitHub Releases e Repositório Git, que guardam dados; Workflow ci e Workflow portal, no GitHub Actions; e Portal de documentação, no GitHub Pages. O Responsável abre PRs, faz o merge por squash e envia as tags ao Repositório Git, e publica a release de cada tag no GitHub Releases com gh release create --verify-tag. O Dependabot abre PRs que atualizam as Actions. O Repositório Git dispara o Workflow ci pelo evento pull_request e o Workflow portal pelo evento push na main. O Workflow ci baixa os providers do Terraform Registry. O Workflow portal publica a página no Portal de documentação, que o Leitor lê por HTTPS. Os Módulos raiz consumidores baixam o módulo do Repositório Git pela tag, baixam os providers e criam recursos na AWS e no Proxmox VE.](../diagramas/c4-conteineres.drawio.svg)
 
@@ -56,8 +56,9 @@ As relações do diagrama, com as regras que não cabem nos rótulos:
 
 - **Responsável → Repositório Git:** abre os PRs, faz o merge por squash e envia as tags `<modulo>/vX.Y.Z` (`README.md`, seção "Como contribuir"; as tags, no runbook de release, seção "Publicação", passos 1 a 3).
 - **Responsável → GitHub Releases:** publica a release a partir da tag com `gh release create --verify-tag` (runbook de release, seção "Publicação", passo 5).
-- **Dependabot → Repositório Git:** PRs semanais com o prefixo `ci`, agrupados num só (`.github/dependabot.yml`, linhas 5 a 15). Como esses PRs alteram o `ci.yml`, o CI valida todos os módulos neles (`ci.yml`, linha 67).
+- **Dependabot → Repositório Git:** PRs semanais com o prefixo `ci`, agrupados num só (`.github/dependabot.yml`, linhas 5 a 15). Quando o PR altera o `ci.yml`, o CI valida todos os módulos (`ci.yml`, linha 67); se alterar só o `portal.yml` ou o `catalogo.yml`, não valida nenhum.
 - **Repositório Git → Workflow `ci`:** todo PR para a `main` dispara o workflow (`ci.yml`, linhas 3 a 6), que também pode ser disparado à mão (`workflow_dispatch`, linhas 7 a 12). Os detalhes estão em [CI e release dos módulos](../pipelines/ci-e-release-de-modulos.md).
+- **Repositório Git → Workflow `catalogo`:** todo PR para a `main` dispara a conferência do `catalog-info.yaml` (`catalogo.yml`, linhas 3 a 5). O workflow lê as regras no repositório `FWesleycosta/Reusable-Actions` e os times, sistemas e áreas no `FWesleycosta/backstage`. Os detalhes estão em [Validação do catálogo](../pipelines/ci-e-release-de-modulos.md#validação-do-catálogo).
 - **Workflow `ci` → Terraform Registry:** o `terraform init -backend=false` do módulo e dos exemplos baixa os providers (`ci.yml`, linhas 136 e 144).
 - **Repositório Git → Workflow `portal`:** um push na `main` que altere o `README.md`, a `docs/`, o README de algum módulo ou o próprio `portal.yml` dispara a publicação (`portal.yml`, linhas 5 a 13). Como todo PR de versão altera o índice do `README.md`, o merge de toda versão nova também dispara a republicação do portal.
 - **Workflow `portal` → Portal de documentação:** a action `FWesleycosta/portal-docs` gera a página e o `actions/deploy-pages` a publica (`portal.yml`, linhas 34 a 42).
@@ -67,6 +68,7 @@ As relações do diagrama, com as regras que não cabem nos rótulos:
 |---|---|---|---|
 | Repositório Git | Guarda os módulos, a configuração compartilhada, a documentação e as tags. A `main` só recebe mudanças por PR | Git, GitHub (repositório público) | Raiz do repositório; tags `<modulo>/vX.Y.Z` |
 | Workflow `ci` | Valida os módulos alterados em cada PR e consolida o resultado no check `ci-ok` | GitHub Actions (runner `ubuntu-24.04`), Terraform, TFLint, Trivy, terraform-docs | `.github/workflows/ci.yml` |
+| Workflow `catalogo` | Confere, em cada PR, se o `catalog-info.yaml` segue o padrão do catálogo do Backstage | GitHub Actions (runner `ubuntu-24.04`), workflow reutilizável de `FWesleycosta/Reusable-Actions` v1.18.0 | `.github/workflows/catalogo.yml` |
 | Workflow `portal` | Gera a página única do portal a partir do Markdown e a publica no Pages | GitHub Actions (runner `ubuntu-24.04`), action `FWesleycosta/portal-docs` v1.0.1 | `.github/workflows/portal.yml` |
 | Portal de documentação | Página única com o `README.md`, a `docs/` e os READMEs dos módulos, em https://fwesleycosta.github.io/terraform-modules/ | GitHub Pages, com origem "GitHub Actions" | `.github/workflows/portal.yml`, linhas 2 e 34 a 37 |
 | GitHub Releases | Guarda uma release por tag de módulo, com as notas copiadas do `CHANGELOG.md` do módulo | GitHub Releases, criadas com `gh release create --verify-tag` | Fora do código, nas releases do repositório. As notas saem de `modules/<modulo>/CHANGELOG.md` |
@@ -143,6 +145,7 @@ O repositório não tem ambientes de desenvolvimento, homologação ou produçã
 | Ambiente | Propósito | Como é acionado | Observações |
 |---|---|---|---|
 | Runner do GitHub Actions (`ubuntu-24.04`), workflow `ci` | Validar os módulos em cada PR | `pull_request` para a `main` ou à mão (`workflow_dispatch`) | Sem nuvem nem Proxmox: `init -backend=false` e testes com `mock_provider` |
+| Runner do GitHub Actions (`ubuntu-24.04`), workflow `catalogo` | Conferir o cadastro no Backstage em cada PR | `pull_request` para a `main` | Lê o repositório `FWesleycosta/backstage` com o secret `CATALOGO_TOKEN` |
 | Runner do GitHub Actions (`ubuntu-24.04`), workflow `portal` | Gerar e publicar o portal | Push na `main` que mude a documentação, ou à mão | Usa o ambiente `github-pages` do repositório |
 | GitHub Pages | Servir o portal | Publicado pelo workflow `portal` | Público, com HTTPS obrigatório |
 | Máquina do responsável | Validação local, tags e releases | Manual | Comandos em [Validação local](../../README.md#validação-local) |
@@ -169,25 +172,27 @@ O Trivy roda em todo PR e reprova achados HIGH e CRITICAL (`ci.yml`, linhas 175 
 ### Cadeia de suprimentos
 
 - O token do workflow `ci` só lê o conteúdo do repositório, e o checkout não guarda credenciais.
-- Toda GitHub Action dos dois workflows é fixada pelo SHA do commit, inclusive a `FWesleycosta/portal-docs`, e o Dependabot atualiza esses SHAs toda semana.
+- Toda GitHub Action e todo workflow reutilizável chamados pelos três workflows são fixados pelo SHA do commit, inclusive os do próprio responsável (`FWesleycosta/portal-docs` e `FWesleycosta/Reusable-Actions`), e o Dependabot atualiza esses SHAs toda semana. Há duas exceções, as duas na validação do catálogo: as regras vêm da `main` do `Reusable-Actions`, e as actions usadas dentro do workflow reutilizável são fixadas só pela versão MAJOR (veja [O que fica fixo e o que acompanha a `main`](../pipelines/ci-e-release-de-modulos.md#o-que-fica-fixo-e-o-que-acompanha-a-main)).
 - O terraform-docs é conferido pelo SHA-256 antes do uso.
-- O CI não usa segredo nem acessa nuvem, Proxmox ou Keycloak: os testes usam `mock_provider "aws" {}`, `mock_provider "proxmox" {}` e `mock_provider "keycloak" {}` (linha 1 de cada `modules/*/tests/*.tftest.hcl`), que dispensam credenciais.
+- O único secret cadastrado que os workflows usam é o `CATALOGO_TOKEN`, só no `catalogo`.
+- O workflow `ci` não usa secret cadastrado nem acessa nuvem, Proxmox ou Keycloak: os testes usam `mock_provider "aws" {}`, `mock_provider "proxmox" {}` e `mock_provider "keycloak" {}` (linha 1 de cada `modules/*/tests/*.tftest.hcl`), que dispensam credenciais.
 - O workflow `portal` tem as permissões `pages: write` e `id-token: write`, exigidas pelo `deploy-pages`, e só roda em push na `main`, nunca em PR (`portal.yml`, linhas 5 a 18).
 
 Os detalhes, com as linhas dos workflows, estão em [Credenciais e permissões](../pipelines/ci-e-release-de-modulos.md#credenciais-e-permissões).
 
 ### Proteção da `main`
 
-O repositório é público. A `main` é protegida por dois rulesets ativos do GitHub, e não pela proteção de branch clássica (estado conferido via API em 24/11/2026):
+O repositório é público. A `main` é protegida por três rulesets ativos do GitHub, e não pela proteção de branch clássica (rulesets conferidos via API em 22/12/2026):
 
 | Ruleset | Branches | Regras |
 |---|---|---|
 | `exige-ci-ok` | `main` | O check `ci-ok` é obrigatório para o merge. O PR não precisa estar atualizado com a `main` |
+| `exige-catalogo` | `main` | O check `catalogo / Catálogo no padrão` é obrigatório para o merge e só vale se vier do GitHub Actions. O PR não precisa estar atualizado com a `main` |
 | `protege-main-develop` | `main` e `develop` | Bloqueia exclusão e force push; exige commits assinados; exige PR, com 0 aprovações e descarte das revisões antigas a cada push |
 
 Na prática:
 
-- Ninguém faz push direto na `main`: toda mudança entra por PR, e o GitHub bloqueia o merge enquanto o `ci-ok` não estiver verde.
+- Ninguém faz push direto na `main`: toda mudança entra por PR, e o GitHub bloqueia o merge enquanto o `ci-ok` e o `catalogo / Catálogo no padrão` não estiverem verdes.
 - O repositório só tem o squash habilitado (merge commit e rebase desligados) e apaga a branch do PR depois do merge. Cada PR vira um único commit na `main`, criado e assinado pelo GitHub, o que atende à exigência de commits assinados. O PR #1 é anterior a essa configuração e entrou como merge commit.
 - Como nenhuma aprovação é exigida, o próprio responsável faz o merge dos seus PRs.
 - O ruleset `protege-main-develop` também cobre `develop`, branch que não existe no fluxo trunk-based deste repositório. A regra não tem efeito enquanto essa branch não existir.
