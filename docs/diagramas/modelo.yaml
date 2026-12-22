@@ -16,7 +16,7 @@ externos:
   - { id: dependabot, nome: Dependabot, descricao: Atualiza toda semana os SHAs das GitHub Actions, tipo: sistema, origem: .github/dependabot.yml }
   - { id: registry, nome: Terraform Registry, descricao: "Distribui os providers hashicorp/aws, hashicorp/archive, bpg/proxmox e keycloak/keycloak", tipo: sistema, origem: modules/proxmox_virtual_environment_vm/versions.tf }
   - { id: consumidores, nome: Módulos raiz consumidores, descricao: Fixam um módulo pela tag e configuram o provider, tipo: sistema, origem: README.md }
-  - { id: aws, nome: AWS, descricao: Onde os consumidores criam buckets S3 e Lambda layers, tipo: sistema, origem: modules/aws_s3_bucket/main.tf }
+  - { id: aws, nome: AWS, descricao: "Onde os consumidores criam recursos de S3, Lambda, IAM, KMS, SNS, Organizations e IAM Identity Center", tipo: sistema, origem: modules/aws_s3_bucket/main.tf }
   - { id: proxmox, nome: Proxmox VE, descricao: Onde os consumidores criam VMs por clone de template, tipo: sistema, origem: modules/proxmox_virtual_environment_vm/main.tf }
   - { id: keycloak, nome: Keycloak, descricao: Onde os consumidores criam realms, tipo: sistema, origem: modules/keycloak_realm/main.tf }
   - { id: reusable-actions, nome: Reusable-Actions, descricao: Repositório com o workflow reutilizável e as regras do catálogo, tipo: sistema, origem: .github/workflows/catalogo.yml }
@@ -70,7 +70,7 @@ relacoes:
   - { id: le, de: leitor, para: pages, rotulo: Lê a documentação, tecnologia: HTTPS }
   - { id: baixa-modulo, de: consumidores, para: repo, rotulo: Baixa o módulo pela tag, tecnologia: Git por SSH ou HTTPS }
   - { id: consumidor-providers, de: consumidores, para: registry, rotulo: Baixa os providers, tecnologia: terraform init }
-  - { id: cria-aws, de: consumidores, para: aws, rotulo: Cria buckets S3 e Lambda layers, tecnologia: API da AWS }
+  - { id: cria-aws, de: consumidores, para: aws, rotulo: Cria recursos nos serviços da AWS, tecnologia: API da AWS }
   - { id: cria-proxmox, de: consumidores, para: proxmox, rotulo: Cria VMs por clone, tecnologia: API do Proxmox VE }
   - { id: cria-keycloak, de: consumidores, para: keycloak, rotulo: Cria realms, tecnologia: API do Keycloak }
 
