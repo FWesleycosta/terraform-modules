@@ -59,7 +59,7 @@ VM com os padrões e IP por DHCP:
 
 ```hcl
 module "proxmox_virtual_environment_vm" {
-  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.2.0"
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.3.0"
 
   name            = "app01"
   vm_id           = 120
@@ -80,7 +80,7 @@ locals {
 }
 
 module "proxmox_virtual_environment_vm" {
-  source   = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.2.0"
+  source   = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.3.0"
   for_each = local.vms
 
   name           = each.key
@@ -122,7 +122,7 @@ Veja também [`examples/basico`](examples/basico) e [`examples/completo`](exampl
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11 |
 | <a name="requirement_proxmox"></a> [proxmox](#requirement\_proxmox) | >= 0.123, < 1.0 |
 
 ## Providers

@@ -17,7 +17,7 @@ Hoje são 11 módulos, para três destinos:
 | `aws_kms_key` | AWS | 0.1.0 |
 | `aws_sns_topic` | AWS | 0.1.0 |
 | `aws_organizations_policy` | AWS | 0.1.0 |
-| `proxmox_virtual_environment_vm` | Proxmox VE | 0.2.0 |
+| `proxmox_virtual_environment_vm` | Proxmox VE | 0.3.0 |
 | `keycloak_realm` | Keycloak | 0.1.0 |
 
 Além dos módulos, o repositório publica um portal de documentação no GitHub Pages, gerado a partir do Markdown a cada merge na `main` que mude a documentação.
@@ -86,7 +86,7 @@ Referência do conteúdo do contêiner Repositório Git.
 | `aws_iam_policy` | Policy gerenciada do IAM com documento recebido pronto, caminho próprio e tags | Provider `hashicorp/aws` `>= 6.0, < 7.0`; Terraform `>= 1.11` | `modules/aws_iam_policy/` |
 | `aws_kms_key` | Chave KMS própria com alias, rotação automática, administração garantida pela conta e policy adicional opcional | Provider `hashicorp/aws` `>= 6.2, < 7.0`; Terraform `>= 1.11` | `modules/aws_kms_key/` |
 | `aws_sns_topic` | Tópico SNS padrão ou FIFO com criptografia por chave KMS própria, TLS obrigatório para publicar, logs de entrega e policy adicional opcionais | Provider `hashicorp/aws` `>= 6.67, < 7.0`; Terraform `>= 1.11` | `modules/aws_sns_topic/` |
-| `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH, guest agent e ordem de boot opcionais | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.9` | `modules/proxmox_virtual_environment_vm/` |
+| `proxmox_virtual_environment_vm` | VM no Proxmox VE por clone completo de um template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH, guest agent e ordem de boot opcionais | Provider `bpg/proxmox` `>= 0.123, < 1.0`; Terraform `>= 1.11` | `modules/proxmox_virtual_environment_vm/` |
 | `keycloak_realm` | Realm do Keycloak com padrões seguros: HTTPS, proteção contra força bruta, política de senha, pt-BR, Organizations opcional e proteção contra destroy | Provider `keycloak/keycloak` `>= 5.11, < 6.0`; Terraform `>= 1.11` | `modules/keycloak_realm/` |
 | Configuração compartilhada | Regras de lint e formato do README gerado, iguais para todos os módulos. Mudar um desses arquivos, ou o `ci.yml`, faz o CI validar todos os módulos | TFLint (preset `recommended` e plugin AWS 0.49.0), terraform-docs | `.tflint.hcl`, `.terraform-docs.yml` |
 | Tags por módulo | Marcam cada versão publicada. Uma tag publicada nunca é apagada nem movida | Git (tags anotadas e assinadas) | Tags `<modulo>/vX.Y.Z`; `README.md`, linha 59 |
@@ -130,7 +130,7 @@ sequenceDiagram
     Note over gh,dest: O monorepo só entrega o código: não guarda state nem credenciais
 ```
 
-Quem consome precisa de Terraform `>= 1.11` para os módulos AWS e `>= 1.9` para o módulo Proxmox (`modules/*/versions.tf`, linha 2). Para voltar a uma versão anterior, basta trocar o `?ref=` para a tag anterior do módulo e rodar `terraform init` de novo.
+Quem consome precisa de Terraform `>= 1.11` para todos os módulos (`modules/*/versions.tf`, linha 2). Para voltar a uma versão anterior, basta trocar o `?ref=` para a tag anterior do módulo e rodar `terraform init` de novo.
 
 ### Como uma versão é publicada
 
@@ -195,7 +195,6 @@ Na prática:
 
 ## Pendências
 
-- [A CONFIRMAR: o módulo `proxmox_virtual_environment_vm` declara Terraform `>= 1.9`, mas o CI testa a 1.11 como versão mínima (`ci.yml`, linhas 112 a 115). A 1.9 e a 1.10 não são testadas. Decidir entre subir o `required_version` do módulo para `>= 1.11` ou incluir a 1.9 na matriz.]
 - O `catalog-info.yaml` só tem as tags `terraform` e `aws`; falta incluir o Proxmox e o Keycloak.
 - Decisões que aparecem no repositório e não têm ADR: fluxo trunk-based com squash, versão e tag por módulo, e CI que valida só os módulos alterados. Vale registrá-las em `docs/decisoes/`, com as alternativas consideradas como [A CONFIRMAR].
 

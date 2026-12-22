@@ -6,6 +6,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [0.3.0] - 2026-12-22
+
+### Alterado
+
+- **Quebra de compatibilidade:** o módulo passa a exigir Terraform `>= 1.11` (antes, `>= 1.9`), a versão mínima testada no CI e a mesma dos outros módulos. Quem usa a 1.9 ou a 1.10 precisa atualizar o Terraform ou continuar na 0.2.0. Os recursos e as variáveis não mudam.
+
 ## [0.2.0] - 2026-11-30
 
 ### Adicionado
