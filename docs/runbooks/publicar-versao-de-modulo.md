@@ -16,6 +16,7 @@
 - **O que já precisa estar na `main`,** porque entra no próprio PR do módulo:
   - O `CHANGELOG.md` do módulo com a seção da versão nova (`## [X.Y.Z] - AAAA-MM-DD`), no formato Keep a Changelog. A data é a do merge. Se o merge acontecer num dia diferente do previsto, ajuste a data no PR antes de fazer o merge.
   - A linha do módulo no índice "Módulos" do `README.md` da raiz, com a versão nova na coluna "Versão atual" e link para o CHANGELOG do módulo: `[X.Y.Z](modules/<modulo>/CHANGELOG.md)`. O link aponta para o CHANGELOG, e não para a release, porque a release só passa a existir depois do merge.
+  - Os exemplos do `README.md` do módulo com `?ref=<modulo>/vX.Y.Z` na versão nova. A tag só passa a existir na publicação, por isso publique no mesmo dia do merge.
 
 > [!WARNING]
 > Uma tag publicada (enviada ao `origin`) nunca é apagada nem movida. Confira a versão antes do `git push` da tag. Se uma versão sair com problema, a correção sai como uma versão nova.
@@ -73,7 +74,13 @@ flowchart TD
 
    Um módulo novo, sem tag e com um `feat`, sai como `0.1.0`, a versão inicial definida no README.
 
-5. Compare com a seção mais recente do `CHANGELOG.md` do módulo, inclusive a data, que deve ser a do merge. Se não bater, pare: corrija o CHANGELOG (e o índice do README) num PR `docs(<modulo>): ...` e só crie a tag depois do merge dele, no commit do PR original do módulo.
+5. Compare com a seção mais recente do `CHANGELOG.md` do módulo, inclusive a data, que deve ser a do merge. Confira também se os exemplos do README do módulo usam essa versão:
+
+   ```sh
+   grep -n '?ref=<modulo>/' modules/<modulo>/README.md
+   ```
+
+   Esperado: todas as linhas com `?ref=<modulo>/vX.Y.Z`. Se algo não bater, pare: corrija o CHANGELOG, o índice do README da raiz ou os exemplos num PR `docs(<modulo>): ...` e só crie a tag depois do merge dele, no commit do PR original do módulo.
 
 6. Anote o commit do PR do módulo, que é onde a tag vai ficar:
 
@@ -140,7 +147,9 @@ flowchart TD
 
 3. No índice do README da raiz, a coluna "Versão atual" do módulo mostra a versão nova, com link para o `CHANGELOG.md` do módulo.
 
-4. O workflow `portal` do merge terminou com sucesso, porque o índice do README mudou:
+4. Os exemplos do README do módulo apontam para a tag publicada. Repita o `grep` do passo 5 do diagnóstico e compare com a tag do passo 1.
+
+5. O workflow `portal` do merge terminou com sucesso, porque o índice do README mudou:
 
    ```sh
    gh run list --workflow portal --commit <commit-completo>
