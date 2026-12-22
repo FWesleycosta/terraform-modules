@@ -59,7 +59,7 @@ VM com os padrões e IP por DHCP:
 
 ```hcl
 module "proxmox_virtual_environment_vm" {
-  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.1.0"
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.2.0"
 
   name            = "app01"
   vm_id           = 120
@@ -80,7 +80,7 @@ locals {
 }
 
 module "proxmox_virtual_environment_vm" {
-  source   = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.1.0"
+  source   = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/proxmox_virtual_environment_vm?ref=proxmox_virtual_environment_vm/v0.2.0"
   for_each = local.vms
 
   name           = each.key
