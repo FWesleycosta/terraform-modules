@@ -195,7 +195,7 @@ Na prática:
 
 ## Pendências
 
-- Decisões que aparecem no repositório e não têm ADR: fluxo trunk-based com squash, versão e tag por módulo, e CI que valida só os módulos alterados. Vale registrá-las em `docs/decisoes/`, com as alternativas consideradas como [A CONFIRMAR].
+- Decisões que aparecem no repositório e não têm ADR: versão e tag por módulo, e CI que valida só os módulos alterados. Vale registrá-las em `docs/decisoes/`, com as alternativas consideradas como [A CONFIRMAR]. O fluxo trunk-based com squash já está no [ADR-0001](../decisoes/0001-trunk-based-com-squash.md).
 
 ## Referências
 
