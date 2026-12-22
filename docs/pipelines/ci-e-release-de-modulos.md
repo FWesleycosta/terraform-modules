@@ -113,7 +113,7 @@ Referência das etapas do workflow `ci`. Os passos do job `modulo` rodam dentro 
 | terraform-docs | Confere se o README do módulo está igual ao gerado (`--output-check`) | `ci.yml`, linhas 179 a 193, e `.terraform-docs.yml` | Só `latest` | Sim |
 | `ci-ok` | Falha se algum job anterior terminou em `failure` ou `cancelled` | `ci.yml`, linhas 195 a 212 | Não usa | É o resultado consolidado |
 
-Por que duas versões do Terraform: `~1.11.0` é a mínima dos módulos AWS (`required_version >= 1.11`) e `latest` é a mais recente (linhas 112 a 115). O módulo Proxmox declara `>= 1.9`, mas também é testado a partir da 1.11 (veja [Pendências](#pendências)). A matriz usa `fail-fast: false` (linha 109), então uma combinação que falha não cancela as outras. TFLint, Trivy e terraform-docs não dependem da versão do Terraform e rodam só na combinação `latest` (linha 152).
+Por que duas versões do Terraform: `~1.11.0` é a mínima de todos os módulos (`required_version >= 1.11`) e `latest` é a mais recente (linhas 112 a 115). A matriz usa `fail-fast: false` (linha 109), então uma combinação que falha não cancela as outras. TFLint, Trivy e terraform-docs não dependem da versão do Terraform e rodam só na combinação `latest` (linha 152).
 
 O plugin AWS do TFLint é carregado para todos os módulos, inclusive o Proxmox; as regras dele só se aplicam a recursos `aws_*`.
 
@@ -190,10 +190,6 @@ Uma tag publicada nunca é apagada nem movida. Para desfazer uma versão com pro
 2. A correção entra num PR novo, como qualquer mudança, e sai como uma versão nova, seguindo as regras de [Versionamento](../../README.md#versionamento) do README.
 
 Se o erro estiver na própria tag (commit errado ou número errado), o procedimento está em [Se não resolver](../runbooks/publicar-versao-de-modulo.md#se-não-resolver), no runbook de release.
-
-## Pendências
-
-- [A CONFIRMAR: o módulo Proxmox declara Terraform `>= 1.9`, mas a matriz começa na 1.11. Subir o `required_version` do módulo ou incluir a 1.9 na matriz.]
 
 ## Referências
 

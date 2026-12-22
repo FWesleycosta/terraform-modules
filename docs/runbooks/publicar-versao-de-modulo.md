@@ -173,5 +173,4 @@ flowchart TD
 
 ## Pendências
 
-- [A CONFIRMAR: se a diferença entre o `required_version >= 1.9` do módulo Proxmox e a versão mínima testada no CI (1.11) precisa ser resolvida antes da próxima versão dele. Detalhes em [Pendências da arquitetura](../arquitetura/monorepo-de-modulos.md#pendências).]
 - Nota de manutenção: se um script que calcula a próxima versão for versionado no repositório, troque os passos 2 a 4 do diagnóstico pela chamada a ele e confira se segue a regra da série `0.x`.

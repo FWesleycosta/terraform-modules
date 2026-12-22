@@ -16,7 +16,7 @@ Monorepo de módulos Terraform reutilizáveis. Cada módulo fica em `modules/<no
 | [aws_sns_topic](modules/aws_sns_topic) | Tópico SNS padrão ou FIFO com criptografia obrigatória por chave KMS própria, TLS obrigatório para publicar, logs de entrega e policy adicional opcionais | [0.1.0](modules/aws_sns_topic/CHANGELOG.md) |
 | [aws_ssoadmin_permission_set](modules/aws_ssoadmin_permission_set) | Permission set do IAM Identity Center com policies gerenciadas, policy inline opcional e vínculos com contas AWS | [0.1.0](modules/aws_ssoadmin_permission_set/CHANGELOG.md) |
 | [keycloak_realm](modules/keycloak_realm) | Realm do Keycloak com padrões seguros: HTTPS, proteção contra força bruta, política de senha, pt-BR, Organizations opcional e proteção contra destroy | [0.1.0](modules/keycloak_realm/CHANGELOG.md) |
-| [proxmox_virtual_environment_vm](modules/proxmox_virtual_environment_vm) | VM no Proxmox VE por clone completo de template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH, guest agent e ordem de boot opcionais | [0.2.0](modules/proxmox_virtual_environment_vm/CHANGELOG.md) |
+| [proxmox_virtual_environment_vm](modules/proxmox_virtual_environment_vm) | VM no Proxmox VE por clone completo de template com cloud-init: DHCP ou IP fixo, DNS opcional, acesso por chave SSH, guest agent e ordem de boot opcionais | [0.3.0](modules/proxmox_virtual_environment_vm/CHANGELOG.md) |
 
 ## Como consumir
 
