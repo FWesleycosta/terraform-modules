@@ -193,9 +193,11 @@ Na prática:
 - O ruleset `protege-main-develop` também cobre `develop`, branch que não existe no fluxo trunk-based deste repositório. A regra não tem efeito enquanto essa branch não existir.
 - Os rulesets valem só para branches. As tags `<modulo>/vX.Y.Z` não têm proteção no GitHub: a regra de nunca apagar nem mover uma tag publicada é convenção (`README.md`, linha 59).
 
-## Pendências
+## Decisões
 
-- O CI que valida só os módulos alterados ainda não tem ADR. Vale registrar a decisão em `docs/decisoes/`, com as alternativas consideradas como [A CONFIRMAR]. Já registrados: o fluxo trunk-based com squash, no [ADR-0001](../decisoes/0001-trunk-based-com-squash.md), e a versão por módulo, no [ADR-0002](../decisoes/0002-versao-por-modulo.md).
+- [ADR-0001: Usar trunk-based com squash na `main`](../decisoes/0001-trunk-based-com-squash.md)
+- [ADR-0002: Versionar cada módulo de forma independente no monorepo](../decisoes/0002-versao-por-modulo.md)
+- [ADR-0003: Validar no CI só os módulos alterados](../decisoes/0003-ci-so-dos-modulos-alterados.md)
 
 ## Referências
 
