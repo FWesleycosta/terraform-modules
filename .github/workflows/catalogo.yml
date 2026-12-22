@@ -6,6 +6,6 @@ on:
 
 jobs:
   catalogo:
-    uses: FWesleycosta/Reusable-Actions/.github/workflows/validar-catalogo.yml@main
+    uses: FWesleycosta/Reusable-Actions/.github/workflows/validar-catalogo.yml@7917ecc591fe0bdd7931643a4b98cd5f0f74c5b1 # v1.18.0
     secrets:
       CATALOGO_TOKEN: ${{ secrets.CATALOGO_TOKEN }}
