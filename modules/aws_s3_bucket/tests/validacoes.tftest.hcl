@@ -2,6 +2,14 @@ mock_provider "aws" {}
 
 variables {
   name = "bucket-de-teste"
+
+  # Evita o aviso do check "expiracao_de_versoes" nos testes que não tratam dele.
+  lifecycle_rules = [
+    {
+      id                            = "versoes-antigas"
+      noncurrent_version_expiration = { noncurrent_days = 90 }
+    },
+  ]
 }
 
 run "nome_com_maiuscula" {

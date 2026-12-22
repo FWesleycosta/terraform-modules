@@ -25,6 +25,9 @@ override_data {
 run "outputs_padrao" {
   command = apply
 
+  # O aviso do check "expiracao_de_versoes" é esperado: por padrão não há regras de lifecycle.
+  expect_failures = [check.expiracao_de_versoes]
+
   assert {
     condition     = output.id == "bucket-de-teste"
     error_message = "output.id deve ser o nome do bucket."

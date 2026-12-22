@@ -7,6 +7,9 @@ variables {
 run "defaults_seguros" {
   command = plan
 
+  # O aviso do check "expiracao_de_versoes" é esperado: por padrão não há regras de lifecycle.
+  expect_failures = [check.expiracao_de_versoes]
+
   assert {
     condition     = aws_s3_bucket.this.bucket == "bucket-de-teste"
     error_message = "O bucket deve usar exatamente o name informado."

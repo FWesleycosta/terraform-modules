@@ -2,6 +2,14 @@ mock_provider "aws" {}
 
 variables {
   name = "bucket-de-teste"
+
+  # Evita o aviso do check "expiracao_de_versoes" nos testes que não tratam dele.
+  lifecycle_rules = [
+    {
+      id                            = "versoes-antigas"
+      noncurrent_version_expiration = { noncurrent_days = 90 }
+    },
+  ]
 }
 
 run "aes256" {
@@ -51,15 +59,40 @@ run "versionamento_suspenso" {
 
   variables {
     versioning_enabled = false
+    lifecycle_rules    = []
   }
 
-  # O aviso do check "versionamento" é esperado aqui.
+  # Só o check "versionamento" avisa: sem versionamento, não há versões para expirar.
   expect_failures = [check.versionamento]
 
   assert {
     condition     = aws_s3_bucket_versioning.this.versioning_configuration[0].status == "Suspended"
     error_message = "Com versioning_enabled = false o status deve ser Suspended."
   }
+}
+
+run "regra_sem_expiracao_de_versoes" {
+  command = plan
+
+  variables {
+    lifecycle_rules = [
+      { id = "multipart", abort_incomplete_multipart_upload_days = 7 },
+    ]
+  }
+
+  expect_failures = [check.expiracao_de_versoes]
+}
+
+run "expiracao_de_versoes_desligada" {
+  command = plan
+
+  variables {
+    lifecycle_rules = [
+      { id = "versoes-antigas", enabled = false, noncurrent_version_expiration = { noncurrent_days = 90 } },
+    ]
+  }
+
+  expect_failures = [check.expiracao_de_versoes]
 }
 
 run "force_destroy" {
