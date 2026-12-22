@@ -170,7 +170,7 @@ O workflow `portal` gera uma página única com o `README.md` da raiz, os Markdo
 |---|---|---|
 | Gatilho | Push na `main` que altere `README.md`, `docs/**`, `modules/*/README.md` ou o próprio `portal.yml`; ou à mão (`workflow_dispatch`) | `portal.yml`, linhas 5 a 13 |
 | Geração | Action `FWesleycosta/portal-docs` v1.0.1, fixada pelo SHA, com os READMEs dos módulos incluídos | `portal.yml`, linhas 34 a 37 |
-| Publicação | `actions/upload-pages-artifact` com a pasta `_portal` e `actions/deploy-pages` | `portal.yml`, linhas 38 a 42 |
+| Publicação | `actions/upload-pages-artifact` com a pasta `_portal`, espera de 60 segundos e `actions/deploy-pages`. A espera contorna o atraso do GitHub em listar o artefato ([issue #451](https://github.com/actions/deploy-pages/issues/451)) | `portal.yml`, linhas 38 a 46 |
 | Concorrência | Um deploy por vez (grupo `pages`), sem cancelar o que está em andamento | `portal.yml`, linhas 20 a 22 |
 | Configuração do repositório | Pages com origem "GitHub Actions" e HTTPS obrigatório (conferido via API em 24/11/2026) | `portal.yml`, linha 2 |
 
@@ -204,14 +204,14 @@ Disparado na própria `main` com `todos` desmarcado, o `git diff origin/main...H
 - Os checkouts do `ci` e do `portal` não guardam credenciais no repositório clonado (`persist-credentials: false`: `ci.yml`, linhas 41 e 123; `portal.yml`, linha 33).
 - O `GITHUB_TOKEN` só é passado ao passo do TFLint (`ci.yml`, linhas 162 e 163), que o usa no `tflint --init` para baixar o plugin AWS do GitHub.
 - O pipeline não acessa nenhuma conta de nuvem, servidor Proxmox nem Keycloak. O `init` roda com `-backend=false`, e os testes usam `mock_provider`.
-- Toda GitHub Action e o workflow reutilizável do catálogo são fixados pelo SHA do commit, com a versão em comentário (`ci.yml`, linhas 38, 121, 126, 155 e 170; `portal.yml`, linhas 31, 34, 38 e 42; `catalogo.yml`, linha 9). As exceções estão em [O que fica fixo e o que acompanha a `main`](#o-que-fica-fixo-e-o-que-acompanha-a-main).
+- Toda GitHub Action e o workflow reutilizável do catálogo são fixados pelo SHA do commit, com a versão em comentário (`ci.yml`, linhas 38, 121, 126, 155 e 170; `portal.yml`, linhas 31, 34, 38 e 46; `catalogo.yml`, linha 9). As exceções estão em [O que fica fixo e o que acompanha a `main`](#o-que-fica-fixo-e-o-que-acompanha-a-main).
 - O terraform-docs é baixado da release oficial e conferido pelo SHA-256 antes do uso (`ci.yml`, linhas 26, 27 e 179 a 189).
 
 ## Versões das ferramentas e como atualizá-las
 
 | Item | Versão atual | Onde está fixada | Quem atualiza |
 |---|---|---|---|
-| GitHub Actions e workflow reutilizável | SHAs em `ci.yml`, `portal.yml` e `catalogo.yml` | `ci.yml`, linhas 38, 121, 126, 155 e 170; `portal.yml`, linhas 31, 34, 38 e 42; `catalogo.yml`, linha 9 | Dependabot, toda semana, num PR agrupado com prefixo `ci` (`.github/dependabot.yml`) |
+| GitHub Actions e workflow reutilizável | SHAs em `ci.yml`, `portal.yml` e `catalogo.yml` | `ci.yml`, linhas 38, 121, 126, 155 e 170; `portal.yml`, linhas 31, 34, 38 e 46; `catalogo.yml`, linha 9 | Dependabot, toda semana, num PR agrupado com prefixo `ci` (`.github/dependabot.yml`) |
 | TFLint | v0.64.0 | `ci.yml`, linha 23 | Responsável, à mão |
 | Plugin AWS do TFLint | 0.49.0 | `.tflint.hcl`, linhas 13 a 17 | Responsável, à mão |
 | Trivy | v0.75.0 | `ci.yml`, linha 24 | Responsável, à mão |
