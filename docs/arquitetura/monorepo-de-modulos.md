@@ -195,7 +195,6 @@ Na prática:
 
 ## Pendências
 
-- O `catalog-info.yaml` só tem as tags `terraform` e `aws`; falta incluir o Proxmox e o Keycloak.
 - Decisões que aparecem no repositório e não têm ADR: fluxo trunk-based com squash, versão e tag por módulo, e CI que valida só os módulos alterados. Vale registrá-las em `docs/decisoes/`, com as alternativas consideradas como [A CONFIRMAR].
 
 ## Referências
