@@ -6,6 +6,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+## [0.2.1] - 2026-12-22
+
+### Corrigido
+
+- Regras de lifecycle que a AWS não aceita agora falham no `plan`, e não no `apply` (`lifecycle_rules`):
+  - `newer_noncurrent_versions` fora do intervalo de 1 a 100;
+  - expiração que não vem depois de todas as transições da mesma regra, nas versões correntes e nas não correntes;
+  - filtro por tag junto com `abort_incomplete_multipart_upload_days` ou `expired_object_delete_marker`.
+
 ## [0.2.0] - 2026-12-01
 
 ### Adicionado

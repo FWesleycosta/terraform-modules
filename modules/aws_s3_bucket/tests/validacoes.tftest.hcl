@@ -121,3 +121,114 @@ run "regra_sem_acao" {
   }
   expect_failures = [var.lifecycle_rules]
 }
+
+run "versoes_retidas_zero" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      { id = "regra", noncurrent_version_expiration = { noncurrent_days = 30, newer_noncurrent_versions = 0 } },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "versoes_retidas_acima_de_100" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      { id = "regra", noncurrent_version_expiration = { noncurrent_days = 30, newer_noncurrent_versions = 101 } },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "versoes_retidas_fracionadas" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      { id = "regra", noncurrent_version_expiration = { noncurrent_days = 30, newer_noncurrent_versions = 1.5 } },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "versoes_retidas_na_transicao" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      { id = "regra", noncurrent_version_transitions = [{ noncurrent_days = 30, storage_class = "GLACIER", newer_noncurrent_versions = 101 }] },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "expiracao_igual_a_transicao" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      {
+        id = "regra"
+        transitions = [
+          { days = 30, storage_class = "STANDARD_IA" },
+          { days = 90, storage_class = "GLACIER" },
+        ]
+        expiration = { days = 90 }
+      },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "expiracao_nao_corrente_antes_da_transicao" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      {
+        id                             = "regra"
+        noncurrent_version_transitions = [{ noncurrent_days = 30, storage_class = "STANDARD_IA" }]
+        noncurrent_version_expiration  = { noncurrent_days = 20 }
+      },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "tag_com_multipart" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      { id = "regra", filter = { tags = { Temporario = "true" } }, abort_incomplete_multipart_upload_days = 7 },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "tag_com_delete_marker" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      { id = "regra", filter = { tags = { Temporario = "true" } }, expiration = { expired_object_delete_marker = true } },
+    ]
+  }
+  expect_failures = [var.lifecycle_rules]
+}
+
+run "limites_validos" {
+  command = plan
+  variables {
+    lifecycle_rules = [
+      {
+        id                             = "regra"
+        transitions                    = [{ days = 0, storage_class = "STANDARD_IA" }]
+        expiration                     = { days = 1 }
+        noncurrent_version_transitions = [{ noncurrent_days = 1, storage_class = "STANDARD_IA", newer_noncurrent_versions = 1 }]
+        noncurrent_version_expiration  = { noncurrent_days = 2, newer_noncurrent_versions = 100 }
+      },
+    ]
+  }
+
+  assert {
+    condition     = length(aws_s3_bucket_lifecycle_configuration.this) == 1
+    error_message = "Os valores nos limites devem ser aceitos."
+  }
+}
