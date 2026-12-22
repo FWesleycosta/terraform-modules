@@ -170,6 +170,49 @@ variable "lifecycle_rules" {
     ])
     error_message = "Cada regra de lifecycle precisa de pelo menos uma ação (expiration, transitions, noncurrent_*, abort_incomplete_multipart_upload_days)."
   }
+
+  validation {
+    condition = alltrue(flatten([
+      for r in var.lifecycle_rules : [
+        for n in concat(
+          [try(r.noncurrent_version_expiration.newer_noncurrent_versions, null)],
+          [for t in r.noncurrent_version_transitions : t.newer_noncurrent_versions],
+        ) : n == null ? true : n >= 1 && n <= 100 && floor(n) == n
+      ]
+    ]))
+    error_message = "newer_noncurrent_versions deve ser um inteiro de 1 a 100."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for r in var.lifecycle_rules : [
+        for t in r.transitions :
+        try(r.expiration.days, null) == null ? true : r.expiration.days > t.days
+      ]
+    ]))
+    error_message = "lifecycle_rules[*].expiration.days deve ser maior que os dias de todas as transitions da mesma regra."
+  }
+
+  validation {
+    condition = alltrue(flatten([
+      for r in var.lifecycle_rules : [
+        for t in r.noncurrent_version_transitions :
+        r.noncurrent_version_expiration == null ? true : r.noncurrent_version_expiration.noncurrent_days > t.noncurrent_days
+      ]
+    ]))
+    error_message = "lifecycle_rules[*].noncurrent_version_expiration.noncurrent_days deve ser maior que os dias de todas as noncurrent_version_transitions da mesma regra."
+  }
+
+  # O S3 não aceita filtro por tag nestas duas ações.
+  validation {
+    condition = alltrue([
+      for r in var.lifecycle_rules :
+      length(r.filter.tags) == 0 ? true : (
+        r.abort_incomplete_multipart_upload_days == null && try(r.expiration.expired_object_delete_marker, null) != true
+      )
+    ])
+    error_message = "Regras com filter.tags não podem usar abort_incomplete_multipart_upload_days nem expiration.expired_object_delete_marker."
+  }
 }
 
 variable "tags" {
