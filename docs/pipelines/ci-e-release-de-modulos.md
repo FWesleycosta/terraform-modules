@@ -174,7 +174,7 @@ O workflow `portal` gera uma página única com o `README.md` da raiz, os Markdo
 | Concorrência | Um deploy por vez (grupo `pages`), sem cancelar o que está em andamento | `portal.yml`, linhas 20 a 22 |
 | Configuração do repositório | Pages com origem "GitHub Actions" e HTTPS obrigatório (conferido via API em 24/11/2026) | `portal.yml`, linha 2 |
 
-O portal não passa pelo `ci-ok`: o workflow roda depois do merge, e uma falha nele não desfaz o merge nem afeta as tags. Se falhar, rode de novo pela aba Actions ou com `gh run rerun <id> --failed`.
+O portal não passa pelo `ci-ok`: o workflow roda depois do merge, e uma falha nele não desfaz o merge nem afeta as tags. Se falhar, dispare uma execução nova pela aba Actions ("Run workflow") ou com `gh workflow run portal.yml --ref main`. Não repita a que falhou: isso duplica o artefato `github-pages`, e o deploy dá erro.
 
 As imagens da `docs/` entram embutidas na página. Por isso os diagramas C4 são versionados como `.drawio.svg`, o formato menor.
 
