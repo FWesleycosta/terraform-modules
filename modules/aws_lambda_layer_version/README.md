@@ -15,7 +15,7 @@ Com pacote local:
 
 ```hcl
 module "aws_lambda_layer_version" {
-  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_lambda_layer_version?ref=aws_lambda_layer_version/v0.1.0"
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_lambda_layer_version?ref=aws_lambda_layer_version/v0.1.1"
 
   layer_name       = "utilitarios-python"
   filename         = "build/layer.zip"
@@ -30,7 +30,7 @@ Com pacote no S3 (bucket versionado, na mesma região da layer):
 
 ```hcl
 module "aws_lambda_layer_version" {
-  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_lambda_layer_version?ref=aws_lambda_layer_version/v0.1.0"
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_lambda_layer_version?ref=aws_lambda_layer_version/v0.1.1"
 
   layer_name   = "utilitarios-python"
   license_info = "MIT"
