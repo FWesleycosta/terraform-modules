@@ -115,7 +115,7 @@ title: Consumo de uma versão de módulo
 ---
 sequenceDiagram
     accTitle: Como um módulo raiz consome uma versão de módulo do monorepo
-    accDescr: O módulo raiz fixa a tag do módulo no source. No terraform init, o Terraform clona o monorepo nessa tag, lê a pasta do módulo e baixa do Terraform Registry o provider dentro da faixa declarada pelo módulo, registrando a versão exata no lockfile do consumidor. No terraform apply, o provider configurado pelo consumidor cria os recursos na AWS ou no Proxmox VE. O monorepo não participa do apply.
+    accDescr: O módulo raiz fixa a tag do módulo no source. No terraform init, o Terraform clona o monorepo nessa tag, lê a pasta do módulo e baixa do Terraform Registry o provider dentro da faixa declarada pelo módulo, registrando a versão exata no lockfile do consumidor. No terraform apply, o provider configurado pelo consumidor cria os recursos na AWS, no Proxmox VE ou no Keycloak. O monorepo não participa do apply.
     participant raiz as Módulo raiz consumidor
     participant tf as Terraform CLI
     participant gh as terraform-modules (GitHub)
@@ -129,7 +129,7 @@ sequenceDiagram
     reg-->>tf: Provider na versão permitida
     tf->>raiz: Grava a versão exata no .terraform.lock.hcl
     raiz->>tf: terraform apply, com o provider configurado pelo consumidor
-    tf->>dest: Cria ou altera os recursos (bucket, layer ou VM)
+    tf->>dest: Cria ou altera os recursos do módulo
     dest-->>tf: Estado dos recursos
     Note over gh,dest: O monorepo só entrega o código: não guarda state nem credenciais
 ```
