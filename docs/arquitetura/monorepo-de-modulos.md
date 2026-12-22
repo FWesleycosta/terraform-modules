@@ -63,7 +63,7 @@ As relações do diagrama, com as regras que não cabem nos rótulos:
 - **Repositório Git → Workflow `catalogo`:** todo PR para a `main` dispara a conferência do `catalog-info.yaml` (`catalogo.yml`, linhas 3 a 5). O workflow lê as regras no repositório `FWesleycosta/Reusable-Actions` e os times, sistemas e áreas no `FWesleycosta/backstage`. Os detalhes estão em [Validação do catálogo](../pipelines/ci-e-release-de-modulos.md#validação-do-catálogo).
 - **Workflow `ci` → Terraform Registry:** o `terraform init -backend=false` do módulo e dos exemplos baixa os providers (`ci.yml`, linhas 136 e 144).
 - **Repositório Git → Workflow `portal`:** um push na `main` que altere o `README.md`, a `docs/`, o README de algum módulo ou o próprio `portal.yml` dispara a publicação, que também pode ser disparada à mão (`workflow_dispatch`; `portal.yml`, linhas 5 a 13). Como todo PR de versão altera o índice do `README.md`, o merge de toda versão nova também dispara a republicação do portal.
-- **Workflow `portal` → Portal de documentação:** a action `FWesleycosta/portal-docs` gera a página e o `actions/deploy-pages` a publica (`portal.yml`, linhas 34 a 42).
+- **Workflow `portal` → Portal de documentação:** a action `FWesleycosta/portal-docs` gera a página e o `actions/deploy-pages` a publica (`portal.yml`, linhas 34 a 46).
 - **Módulos raiz consumidores → Repositório Git:** o `source` aponta para `//modules/<modulo>?ref=<modulo>/vX.Y.Z`, por SSH ou HTTPS (`README.md`, linhas 27 e 36).
 
 | Contêiner | Responsabilidade | Tecnologia | Onde está no código |
