@@ -1,11 +1,12 @@
 # Bucket com chave KMS gerenciada pelo cliente, policy adicional e regras de lifecycle.
 
-resource "aws_kms_key" "this" {
-  description             = "Chave do bucket de exemplo do módulo aws_s3_bucket"
-  enable_key_rotation     = true
-  deletion_window_in_days = 30
-  policy                  = data.aws_iam_policy_document.kms.json
-  tags                    = var.tags
+module "chave_do_bucket" {
+  source = "../../../aws_kms_key"
+
+  name        = "${var.name_prefix}-bucket"
+  description = "Chave do bucket de exemplo do módulo aws_s3_bucket"
+
+  tags = var.tags
 }
 
 module "aws_s3_bucket" {
@@ -15,7 +16,7 @@ module "aws_s3_bucket" {
 
   encryption = {
     sse_algorithm = "aws:kms"
-    kms_key_arn   = aws_kms_key.this.arn
+    kms_key_arn   = module.chave_do_bucket.arn
   }
 
   policy = data.aws_iam_policy_document.leitura.json
