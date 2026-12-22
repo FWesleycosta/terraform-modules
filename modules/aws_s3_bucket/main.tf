@@ -163,3 +163,12 @@ check "versionamento" {
     error_message = "O versionamento está suspenso: objetos sobrescritos ou apagados não poderão ser recuperados."
   }
 }
+
+check "expiracao_de_versoes" {
+  assert {
+    condition = !var.versioning_enabled || anytrue([
+      for r in var.lifecycle_rules : r.enabled && r.noncurrent_version_expiration != null
+    ])
+    error_message = "O versionamento está ligado, mas nenhuma regra ativa de lifecycle_rules expira versões não correntes: as versões antigas ficam guardadas, e cobradas, para sempre. Adicione uma regra com noncurrent_version_expiration."
+  }
+}

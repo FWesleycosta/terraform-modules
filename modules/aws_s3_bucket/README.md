@@ -20,6 +20,13 @@ module "aws_s3_bucket" {
 
   name = "minha-empresa-dados-prod"
 
+  lifecycle_rules = [
+    {
+      id                            = "versoes-antigas"
+      noncurrent_version_expiration = { noncurrent_days = 90 }
+    },
+  ]
+
   tags = {
     Environment = "prod"
   }
@@ -63,6 +70,7 @@ Veja também [`examples/basico`](examples/basico) e [`examples/completo`](exampl
 
 - O nome do bucket é exato e global. Pontos não são aceitos, para não quebrar o TLS em endpoints virtual-hosted.
 - No filtro do lifecycle, sem critérios a regra vale para o bucket todo; com um critério ele vai direto no `filter`; com vários, eles são combinados com AND.
+- Com o versionamento ligado, o `check` `expiracao_de_versoes` avisa no `plan`, sem bloquear, quando nenhuma regra ativa tem `noncurrent_version_expiration`: sem ela, as versões antigas ficam guardadas, e cobradas, para sempre. O `check` não confere se os filtros das regras cobrem o bucket todo.
 - A AWS recomenda esperar cerca de 15 minutos depois de ligar o versionamento antes de gravar objetos no bucket.
 - A região do bucket é a do provider `aws` passado ao módulo.
 

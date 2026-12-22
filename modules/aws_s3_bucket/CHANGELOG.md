@@ -6,6 +6,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [Não publicado]
 
+### Adicionado
+
+- `check` `expiracao_de_versoes`: avisa no `plan`, sem bloquear, quando o versionamento está ligado e nenhuma regra ativa de `lifecycle_rules` tem `noncurrent_version_expiration`. Quem usa só os padrões do módulo passa a ver o aviso até criar uma regra.
+
 ## [0.2.1] - 2026-12-22
 
 ### Corrigido
