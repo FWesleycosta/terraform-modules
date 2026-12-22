@@ -6,6 +6,7 @@
 | [CI, release dos módulos e portal](pipelines/ci-e-release-de-modulos.md) | Pipeline | Como o CI valida os módulos em cada PR, como uma versão chega a ser publicada e como o portal de documentação é publicado no GitHub Pages |
 | [Publicar uma versão de módulo](runbooks/publicar-versao-de-modulo.md) | Runbook | Passo a passo para criar a tag e a release de um módulo depois do merge, inclusive a primeira versão de um módulo novo |
 | [ADR-0001: Usar trunk-based com squash na `main`](decisoes/0001-trunk-based-com-squash.md) | Decisão | Por que as branches saem da `main` e voltam para ela por squash, sem `develop` |
+| [ADR-0002: Versionar cada módulo de forma independente no monorepo](decisoes/0002-versao-por-modulo.md) | Decisão | Por que os módulos ficam num repositório só, cada um com a própria versão e a própria tag |
 | [Modelo dos diagramas C4](diagramas/modelo.yaml) | Referência | Fonte dos diagramas `.drawio.svg` desta pasta; o cabeçalho diz como gerar de novo |
 
 O portal publicado, com esta pasta, o README da raiz e os READMEs dos módulos numa página só, fica em https://fwesleycosta.github.io/terraform-modules/.
