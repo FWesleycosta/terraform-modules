@@ -7,6 +7,8 @@ metadata:
   tags:
     - terraform
     - aws
+    - proxmox
+    - keycloak
   annotations:
     github.com/project-slug: FWesleycosta/terraform-modules
 spec:
