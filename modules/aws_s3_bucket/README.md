@@ -29,13 +29,19 @@ module "aws_s3_bucket" {
 Com chave KMS do cliente e lifecycle:
 
 ```hcl
+module "aws_kms_key" {
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_kms_key?ref=aws_kms_key/v0.1.0"
+
+  name = "minha-empresa-logs-prod"
+}
+
 module "aws_s3_bucket" {
   source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_s3_bucket?ref=aws_s3_bucket/v0.1.0"
 
   name = "minha-empresa-logs-prod"
 
   encryption = {
-    kms_key_arn = aws_kms_key.logs.arn
+    kms_key_arn = module.aws_kms_key.arn
   }
 
   lifecycle_rules = [
