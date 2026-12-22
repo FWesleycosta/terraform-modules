@@ -87,7 +87,7 @@ Referência do conteúdo do contêiner Repositório Git.
 | Documentação | Arquitetura, pipeline, runbooks e o modelo dos diagramas C4. O CI não valida esta pasta | Markdown, Mermaid, draw.io | `docs/` |
 | Cadastro no Backstage | Descreve o repositório como um componente do tipo `library` no sistema `iac` | Backstage | `catalog-info.yaml` |
 
-A única dependência entre módulos está num exemplo: o exemplo `completo` de `aws_lambda_layer_version` usa o módulo de bucket por caminho local (`modules/aws_lambda_layer_version/examples/completo/main.tf`, linha 6). Os módulos em si não dependem uns dos outros.
+As únicas dependências entre módulos estão nos exemplos, sempre por caminho local: o exemplo `completo` de `aws_lambda_layer_version` usa o módulo de bucket (`modules/aws_lambda_layer_version/examples/completo/main.tf`, linha 6), e os exemplos de `aws_sns_topic` usam o módulo de chave KMS (`modules/aws_sns_topic/examples/basico/main.tf` e `modules/aws_sns_topic/examples/completo/main.tf`, linha 5) e, no `completo`, também o de role (linha 15). Os módulos em si não dependem uns dos outros.
 
 Cada módulo segue a mesma estrutura: `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `README.md`, `CHANGELOG.md`, `examples/` e `tests/` (`README.md`, seção "Como contribuir"). Os módulos não declaram blocos `provider`: região, endpoint, credenciais e aliases são do consumidor. Os providers têm limite inferior e teto na próxima versão MAJOR (no `bpg/proxmox`, ainda em 0.x, o teto é `< 1.0`), e quem fixa a versão exata no `.terraform.lock.hcl` é o módulo raiz que consome. Por isso o `.gitignore` não versiona lockfiles (`.gitignore`, linhas 8 a 10).
 
