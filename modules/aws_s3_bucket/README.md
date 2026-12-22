@@ -16,7 +16,7 @@ Fora do escopo (use outros recursos ou módulos em composição): logging de ace
 
 ```hcl
 module "aws_s3_bucket" {
-  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_s3_bucket?ref=aws_s3_bucket/v0.1.0"
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_s3_bucket?ref=aws_s3_bucket/v0.2.0"
 
   name = "minha-empresa-dados-prod"
 
@@ -36,7 +36,7 @@ module "aws_kms_key" {
 }
 
 module "aws_s3_bucket" {
-  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_s3_bucket?ref=aws_s3_bucket/v0.1.0"
+  source = "git::ssh://git@github.com/FWesleycosta/terraform-modules.git//modules/aws_s3_bucket?ref=aws_s3_bucket/v0.2.0"
 
   name = "minha-empresa-logs-prod"
 
