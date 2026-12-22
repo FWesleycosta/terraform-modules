@@ -20,7 +20,7 @@ Hoje são 11 módulos, para três destinos:
 | `proxmox_virtual_environment_vm` | Proxmox VE | 0.3.0 |
 | `keycloak_realm` | Keycloak | 0.1.0 |
 
-Além dos módulos, o repositório publica um portal de documentação no GitHub Pages, gerado a partir do Markdown a cada merge na `main` que mude a documentação.
+Além dos módulos, o repositório publica um portal de documentação no GitHub Pages, gerado a partir do Markdown a cada merge na `main` que mude a documentação, ou à mão.
 
 Responsável pelo repositório: @FWesleycosta.
 
@@ -28,9 +28,9 @@ Responsável pelo repositório: @FWesleycosta.
 
 O diagrama mostra o monorepo como uma caixa só, com as pessoas e os sistemas em volta. O GitHub Actions, o GitHub Releases e o GitHub Pages não aparecem aqui porque fazem parte do próprio monorepo; eles são abertos no diagrama de contêineres.
 
-Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidores: o monorepo, inclusive o CI, nunca acessa uma conta de nuvem nem um servidor Proxmox. Segundo, nenhum consumidor fixa ainda uma tag deste repositório; hoje, quem usa os módulos são os exemplos em `modules/<modulo>/examples/`.
+Observe duas coisas. Primeiro, a AWS, o Proxmox VE e o Keycloak só se ligam aos consumidores: o monorepo, inclusive o CI, nunca acessa uma conta de nuvem, um servidor Proxmox nem um Keycloak. Segundo, nenhum consumidor fixa ainda uma tag deste repositório; hoje, quem usa os módulos são os exemplos em `modules/<modulo>/examples/`.
 
-![Diagrama C4 de contexto do terraform-modules. O Responsável publica as versões no terraform-modules. O Leitor da documentação lê a documentação. O Dependabot atualiza as Actions. O terraform-modules baixa os providers do Terraform Registry. Os Módulos raiz consumidores baixam o módulo pela tag no terraform-modules, baixam os providers do Terraform Registry, criam buckets S3 e Lambda layers na AWS e criam VMs por clone de template no Proxmox VE. Nenhuma seta liga o terraform-modules à AWS ou ao Proxmox VE.](../diagramas/c4-contexto.drawio.svg)
+![Diagrama C4 de contexto do terraform-modules. O Responsável publica as versões no terraform-modules. O Leitor da documentação lê a documentação. O Dependabot atualiza as Actions. O terraform-modules baixa os providers do Terraform Registry, lê as regras do catálogo no Reusable-Actions e lê os times, sistemas e áreas no backstage. Os Módulos raiz consumidores baixam o módulo pela tag no terraform-modules, baixam os providers do Terraform Registry, criam buckets S3 e Lambda layers na AWS, criam VMs por clone no Proxmox VE e criam realms no Keycloak. Nenhuma seta liga o terraform-modules à AWS, ao Proxmox VE ou ao Keycloak.](../diagramas/c4-contexto.drawio.svg)
 
 | Elemento | Papel | Evidência |
 |---|---|---|
@@ -39,6 +39,8 @@ Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidore
 | `terraform-modules` | Repositório público no GitHub (`FWesleycosta/terraform-modules`) com os módulos. Valida cada PR, entrega versões de módulo e publica o portal | `README.md`, linhas 3, 27 e 36; `catalog-info.yaml` |
 | Dependabot | Abre toda semana um PR agrupado que atualiza os SHAs das GitHub Actions | `.github/dependabot.yml`, linhas 5 a 15 |
 | Terraform Registry | Distribui os providers `hashicorp/aws`, `bpg/proxmox` e `keycloak/keycloak`, usados pelos módulos, e `hashicorp/archive`, usado só pelos exemplos da layer. O CI baixa os providers ao validar cada PR; os consumidores, no `terraform init` | `modules/*/versions.tf`; `modules/aws_lambda_layer_version/examples/*/versions.tf`; `ci.yml`, linhas 136 e 144 |
+| Reusable-Actions | Repositório `FWesleycosta/Reusable-Actions`, com o workflow reutilizável e as regras que validam o `catalog-info.yaml` em cada PR | `.github/workflows/catalogo.yml`, linha 9 |
+| backstage | Repositório `FWesleycosta/backstage`, com os times, sistemas e áreas que o `catalog-info.yaml` pode citar | `.github/workflows/catalogo.yml`, linhas 9 a 11; `validar-catalogo.yml` do `Reusable-Actions` |
 | Módulos raiz consumidores | Fixam um módulo pela tag e configuram o provider. Ainda nenhum fixa uma tag deste repositório | `README.md`, seção "Como consumir" |
 | AWS | Onde os consumidores criam os buckets S3, as Lambda layers, os permission sets do IAM Identity Center, as políticas da Organizations, os recursos do IAM (OIDC Provider, roles e policies), as chaves KMS e os tópicos SNS | `modules/aws_s3_bucket/main.tf`; `modules/aws_lambda_layer_version/main.tf`; `modules/aws_ssoadmin_permission_set/main.tf`; `modules/aws_organizations_policy/main.tf`; `modules/aws_iam_*/main.tf`; `modules/aws_kms_key/main.tf`; `modules/aws_sns_topic/main.tf` |
 | Proxmox VE | Onde os consumidores criam VMs por clone completo de um template com cloud-init | `modules/proxmox_virtual_environment_vm/main.tf` |
@@ -48,9 +50,9 @@ Observe duas coisas. Primeiro, a AWS e o Proxmox VE só se ligam aos consumidore
 
 No modelo C4, um contêiner é algo que precisa estar em execução ou guardar dados para o sistema funcionar. Módulos Terraform, como bibliotecas, não são contêineres: são organização do código (BROWN, Container). Por isso os módulos não aparecem como caixas no diagrama. Eles são conteúdo do Repositório Git e estão listados em [O que o repositório guarda](#o-que-o-repositório-guarda). Aqui, o sistema é o monorepo com a sua automação: os contêineres são onde os dados ficam (o repositório e as releases), o que executa (os workflows `ci`, `catalogo` e `portal`) e o que é servido (o portal no Pages).
 
-O diagrama responde a duas perguntas: onde ficam os módulos e o que executa. Observe que os workflows só rodam quando disparados: o `ci` e o `catalogo` por um PR, e o `portal` por um merge na `main`. O diagrama ainda não mostra o `catalogo`, descrito na lista e na tabela abaixo. Os consumidores chegam aos módulos pelo repositório, sempre numa tag, e não passam pelos workflows.
+O diagrama responde a duas perguntas: onde ficam os módulos e o que executa. Observe que os workflows só rodam quando disparados: o `ci` e o `catalogo` por um PR, e o `portal` por um merge na `main` que mude a documentação. O `ci` e o `portal` também podem ser disparados à mão, o que o diagrama não mostra. Os consumidores chegam aos módulos pelo repositório, sempre numa tag, e não passam pelos workflows.
 
-![Diagrama C4 de contêineres do terraform-modules. Dentro da fronteira ficam cinco contêineres: GitHub Releases e Repositório Git, que guardam dados; Workflow ci e Workflow portal, no GitHub Actions; e Portal de documentação, no GitHub Pages. O Responsável abre PRs, faz o merge por squash e envia as tags ao Repositório Git, e publica a release de cada tag no GitHub Releases com gh release create --verify-tag. O Dependabot abre PRs que atualizam as Actions. O Repositório Git dispara o Workflow ci pelo evento pull_request e o Workflow portal pelo evento push na main. O Workflow ci baixa os providers do Terraform Registry. O Workflow portal publica a página no Portal de documentação, que o Leitor lê por HTTPS. Os Módulos raiz consumidores baixam o módulo do Repositório Git pela tag, baixam os providers e criam recursos na AWS e no Proxmox VE.](../diagramas/c4-conteineres.drawio.svg)
+![Diagrama C4 de contêineres do terraform-modules. Dentro da fronteira ficam seis contêineres: GitHub Releases e Repositório Git, que guardam dados; Workflow ci, Workflow catalogo e Workflow portal, no GitHub Actions; e Portal de documentação, no GitHub Pages. O Responsável abre PRs, faz o merge e envia as tags ao Repositório Git, e publica a release de cada tag no GitHub Releases com gh release create --verify-tag. O Dependabot abre PRs que atualizam as Actions. O Repositório Git dispara o Workflow ci e o Workflow catalogo pelo evento pull_request e o Workflow portal pelo evento push na main. O Workflow ci baixa os providers do Terraform Registry. O Workflow catalogo lê as regras do catálogo no Reusable-Actions e os times, sistemas e áreas no backstage. O Workflow portal publica a página no Portal de documentação, que o Leitor lê por HTTPS. Os Módulos raiz consumidores baixam o módulo do Repositório Git pela tag, baixam os providers e criam recursos na AWS, no Proxmox VE e no Keycloak.](../diagramas/c4-conteineres.drawio.svg)
 
 As relações do diagrama, com as regras que não cabem nos rótulos:
 
@@ -60,7 +62,7 @@ As relações do diagrama, com as regras que não cabem nos rótulos:
 - **Repositório Git → Workflow `ci`:** todo PR para a `main` dispara o workflow (`ci.yml`, linhas 3 a 6), que também pode ser disparado à mão (`workflow_dispatch`, linhas 7 a 12). Os detalhes estão em [CI e release dos módulos](../pipelines/ci-e-release-de-modulos.md).
 - **Repositório Git → Workflow `catalogo`:** todo PR para a `main` dispara a conferência do `catalog-info.yaml` (`catalogo.yml`, linhas 3 a 5). O workflow lê as regras no repositório `FWesleycosta/Reusable-Actions` e os times, sistemas e áreas no `FWesleycosta/backstage`. Os detalhes estão em [Validação do catálogo](../pipelines/ci-e-release-de-modulos.md#validação-do-catálogo).
 - **Workflow `ci` → Terraform Registry:** o `terraform init -backend=false` do módulo e dos exemplos baixa os providers (`ci.yml`, linhas 136 e 144).
-- **Repositório Git → Workflow `portal`:** um push na `main` que altere o `README.md`, a `docs/`, o README de algum módulo ou o próprio `portal.yml` dispara a publicação (`portal.yml`, linhas 5 a 13). Como todo PR de versão altera o índice do `README.md`, o merge de toda versão nova também dispara a republicação do portal.
+- **Repositório Git → Workflow `portal`:** um push na `main` que altere o `README.md`, a `docs/`, o README de algum módulo ou o próprio `portal.yml` dispara a publicação, que também pode ser disparada à mão (`workflow_dispatch`; `portal.yml`, linhas 5 a 13). Como todo PR de versão altera o índice do `README.md`, o merge de toda versão nova também dispara a republicação do portal.
 - **Workflow `portal` → Portal de documentação:** a action `FWesleycosta/portal-docs` gera a página e o `actions/deploy-pages` a publica (`portal.yml`, linhas 34 a 42).
 - **Módulos raiz consumidores → Repositório Git:** o `source` aponta para `//modules/<modulo>?ref=<modulo>/vX.Y.Z`, por SSH ou HTTPS (`README.md`, linhas 27 e 36).
 
@@ -167,7 +169,7 @@ O módulo `aws_lambda_layer_version` emite um aviso quando nem `source_code_hash
 
 O módulo `proxmox_virtual_environment_vm` exige pelo menos uma chave SSH pública e só aceita os formatos `ssh-ed25519`, `ssh-rsa` e `ecdsa-sha2-nistp*` (`modules/proxmox_virtual_environment_vm/variables.tf`, linhas 166 a 181). Ele não tem variável de senha. O token da API do Proxmox fica fora do módulo: vem da variável de ambiente `PROXMOX_VE_API_TOKEN` do consumidor, nunca de variável nem de `.tfvars`, e os privilégios mínimos do token estão no README do módulo.
 
-O Trivy roda em todo PR e reprova achados HIGH e CRITICAL (`ci.yml`, linhas 175 a 177).
+O Trivy roda em cada módulo que o CI valida e reprova achados HIGH e CRITICAL (`ci.yml`, linhas 175 a 177). Se não há módulo a validar, ele é pulado junto com o job `modulo` (linha 105).
 
 ### Cadeia de suprimentos
 
@@ -176,7 +178,7 @@ O Trivy roda em todo PR e reprova achados HIGH e CRITICAL (`ci.yml`, linhas 175 
 - O terraform-docs é conferido pelo SHA-256 antes do uso.
 - O único secret cadastrado que os workflows usam é o `CATALOGO_TOKEN`, só no `catalogo`.
 - O workflow `ci` não usa secret cadastrado nem acessa nuvem, Proxmox ou Keycloak: os testes usam `mock_provider "aws" {}`, `mock_provider "proxmox" {}` e `mock_provider "keycloak" {}` (linha 1 de cada `modules/*/tests/*.tftest.hcl`), que dispensam credenciais.
-- O workflow `portal` tem as permissões `pages: write` e `id-token: write`, exigidas pelo `deploy-pages`, e só roda em push na `main`, nunca em PR (`portal.yml`, linhas 5 a 18).
+- O workflow `portal` tem as permissões `pages: write` e `id-token: write`, exigidas pelo `deploy-pages`, e só roda em push na `main` ou à mão, nunca em PR (`portal.yml`, linhas 5 a 18).
 
 Os detalhes, com as linhas dos workflows, estão em [Credenciais e permissões](../pipelines/ci-e-release-de-modulos.md#credenciais-e-permissões).
 
