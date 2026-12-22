@@ -203,7 +203,7 @@ Disparado na própria `main` com `todos` desmarcado, o `git diff origin/main...H
 - O `catalogo` recebe o secret `CATALOGO_TOKEN`, só de leitura do conteúdo do `FWesleycosta/backstage`, e o repassa ao workflow reutilizável (`catalogo.yml`, linhas 10 e 11). O job de lá só tem leitura do conteúdo deste repositório.
 - Os checkouts do `ci` e do `portal` não guardam credenciais no repositório clonado (`persist-credentials: false`: `ci.yml`, linhas 41 e 123; `portal.yml`, linha 33).
 - O `GITHUB_TOKEN` só é passado ao passo do TFLint (`ci.yml`, linhas 162 e 163), que o usa no `tflint --init` para baixar o plugin AWS do GitHub.
-- O pipeline não acessa nenhuma conta de nuvem nem servidor Proxmox. O `init` roda com `-backend=false`, e os testes usam `mock_provider`.
+- O pipeline não acessa nenhuma conta de nuvem, servidor Proxmox nem Keycloak. O `init` roda com `-backend=false`, e os testes usam `mock_provider`.
 - Toda GitHub Action e o workflow reutilizável do catálogo são fixados pelo SHA do commit, com a versão em comentário (`ci.yml`, linhas 38, 121, 126, 155 e 170; `portal.yml`, linhas 31, 34, 38 e 42; `catalogo.yml`, linha 9). As exceções estão em [O que fica fixo e o que acompanha a `main`](#o-que-fica-fixo-e-o-que-acompanha-a-main).
 - O terraform-docs é baixado da release oficial e conferido pelo SHA-256 antes do uso (`ci.yml`, linhas 26, 27 e 179 a 189).
 

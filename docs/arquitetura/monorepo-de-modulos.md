@@ -125,7 +125,7 @@ sequenceDiagram
     raiz->>tf: source = git::...//modules/<modulo>?ref=<modulo>/vX.Y.Z
     tf->>gh: terraform init: clona o repositório na tag
     gh-->>tf: Conteúdo de modules/<modulo> nessa tag
-    tf->>reg: Pede o provider (hashicorp/aws, bpg/proxmox ou keycloak/keycloak) na faixa do módulo
+    tf->>reg: Pede o provider (aws, proxmox ou keycloak) na faixa do módulo
     reg-->>tf: Provider na versão permitida
     tf->>raiz: Grava a versão exata no .terraform.lock.hcl
     raiz->>tf: terraform apply, com o provider configurado pelo consumidor
@@ -146,12 +146,12 @@ O repositório não tem ambientes de desenvolvimento, homologação ou produçã
 
 | Ambiente | Propósito | Como é acionado | Observações |
 |---|---|---|---|
-| Runner do GitHub Actions (`ubuntu-24.04`), workflow `ci` | Validar os módulos em cada PR | `pull_request` para a `main` ou à mão (`workflow_dispatch`) | Sem nuvem nem Proxmox: `init -backend=false` e testes com `mock_provider` |
+| Runner do GitHub Actions (`ubuntu-24.04`), workflow `ci` | Validar os módulos em cada PR | `pull_request` para a `main` ou à mão (`workflow_dispatch`) | Sem nuvem, Proxmox nem Keycloak: `init -backend=false` e testes com `mock_provider` |
 | Runner do GitHub Actions (`ubuntu-24.04`), workflow `catalogo` | Conferir o cadastro no Backstage em cada PR | `pull_request` para a `main` | Lê o repositório `FWesleycosta/backstage` com o secret `CATALOGO_TOKEN` |
 | Runner do GitHub Actions (`ubuntu-24.04`), workflow `portal` | Gerar e publicar o portal | Push na `main` que mude a documentação, ou à mão | Usa o ambiente `github-pages` do repositório |
 | GitHub Pages | Servir o portal | Publicado pelo workflow `portal` | Público, com HTTPS obrigatório |
 | Máquina do responsável | Validação local, tags e releases | Manual | Comandos em [Validação local](../../README.md#validação-local) |
-| Contas AWS e servidores Proxmox VE dos consumidores | Criar os recursos dos módulos | `terraform apply` no módulo raiz consumidor | Fora deste repositório |
+| Contas AWS, servidores Proxmox VE e Keycloaks dos consumidores | Criar os recursos dos módulos | `terraform apply` no módulo raiz consumidor | Fora deste repositório |
 
 ## Segurança
 
