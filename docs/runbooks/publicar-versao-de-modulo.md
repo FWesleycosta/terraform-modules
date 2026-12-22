@@ -155,7 +155,7 @@ flowchart TD
    gh run list --workflow portal --commit <commit-completo>
    ```
 
-   O `--commit` pede o hash completo, que sai de `git rev-parse <commit>`. Esperado: uma linha com `completed success`. Se terminou em `failure`, rode de novo com `gh run rerun <id> --failed`, em que `<id>` é o número da coluna ID da mesma saída. A falha do portal não afeta a tag nem a release.
+   O `--commit` pede o hash completo, que sai de `git rev-parse <commit>`. Esperado: uma linha com `completed success`. Se terminou em `failure`, dispare uma execução nova com `gh workflow run portal.yml --ref main`; não repita a que falhou, porque isso duplica o artefato e o deploy dá erro. A falha do portal não afeta a tag nem a release.
 
 ## Se não resolver
 
